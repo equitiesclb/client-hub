@@ -1,0 +1,153 @@
+import { getJson, aliasRegex, canonicalUrl, sydneyDateOf, num } from '../util.js';
+
+// How a post gets tied to a client:
+//   named    the post names the company
+//   linked   the post links to an article about the company
+//   review   same day as a dedicated article but neither of the above, so a person decides
+function match(c, ctx, text, urls, date) {
+  if (aliasRegex(c.aliases).test(text || '')) return { how: 'named' };
+  const arts = ctx.articles || [];
+  const keys = urls.map(canonicalUrl);
+  const hit = arts.find(a => keys.includes(a.key));
+  if (hit) return { how: 'linked', article: hit.key, shared: hit.kind === 'shared' };
+  if (arts.some(a => a.kind === 'dedicated' && a.date === date)) return { how: 'review' };
+  return null;
+}
+
+const urlsIn = (text = '') => [...text.matchAll(/https?:\/\/[^\s)]+/g)].map(m => m[0]);
+
+// X: recent posts from the EC account, then a refresh of every post already on file.
+export async function x(c, ctx) {
+  const token = process.env.TWITTER_BEARER_TOKEN;
+  if (!token) throw new Error('TWITTER_BEARER_TOKEN not set');
+  const h = { headers: { Authorization: `Bearer ${token}` } };
+  const fields = 'tweet.fields=created_at,public_metrics,entities,attachments&expansions=attachments.media_keys&media.fields=type,preview_image_url,url,public_metrics';
+  const map = d => {
+    const media = Object.fromEntries((d.includes?.media || []).map(m => [m.media_key, m]));
+    return (d.data || []).map(t => {
+      const m = (t.attachments?.media_keys || []).map(k => media[k]).filter(Boolean);
+      const video = m.find(v => v.type === 'video' || v.type === 'animated_gif');
+      const pm = t.public_metrics || {};
+      return {
+        id: `x-${t.id}`, platform: 'X', url: `https://x.com/${c.x.handle}/status/${t.id}`,
+        date: sydneyDateOf(t.created_at), text: t.text,
+        links: (t.entities?.urls || []).map(u => u.unwound_url || u.expanded_url).filter(Boolean),
+        thumbnail: video?.preview_image_url || m[0]?.url || null,
+        isVideo: !!video,
+        views: num(pm.impression_count),
+        videoViews: num(video?.public_metrics?.view_count),
+        likes: num(pm.like_count), reposts: num((pm.retweet_count || 0) + (pm.quote_count || 0)), replies: num(pm.reply_count), saves: num(pm.bookmark_count),
+      };
+    });
+  };
+  const recent = map(await getJson(`https://api.twitter.com/2/tweets/search/recent?query=${encodeURIComponent(`from:${c.x.handle} -is:retweet -is:reply`)}&max_results=100&${fields}`, h));
+  const known = (ctx.previous?.social || []).filter(p => p.platform === 'X').map(p => p.id.slice(2));
+  const stale = known.filter(id => !recent.some(r => r.id === `x-${id}`)).slice(0, 100);
+  const refreshed = stale.length ? map(await getJson(`https://api.twitter.com/2/tweets?ids=${stale.join(',')}&${fields}`, h)) : [];
+  const out = [];
+  for (const p of [...recent, ...refreshed]) {
+    const m = match(c, ctx, p.text, p.links, p.date);
+    if (m) out.push({ ...p, match: m });
+  }
+  return out;
+}
+
+// Facebook and Instagram posts from the EC page, read-only.
+export async function meta(c, ctx) {
+  const token = process.env.META_ACCESS_TOKEN;
+  if (!token) throw new Error('META_ACCESS_TOKEN not set');
+  const g = (path, params, cred = token) => getJson(`https://graph.facebook.com/v21.0/${path}?${new URLSearchParams(params)}`, { headers: { Authorization: `Bearer ${cred}` } });
+  const pages = await g('me/accounts', { fields: 'id,name,access_token,instagram_business_account', limit: '100' });
+  const page = pages.data?.find(p => p.name.toLowerCase().includes(c.meta.pageNameMatch));
+  if (!page) throw new Error('Equities Club page not found on this Meta login');
+  const since = c.chartFrom;
+  const insight = async (id, metrics) => {
+    try {
+      const r = await g(`${id}/insights`, { metric: metrics }, page.access_token);
+      return Object.fromEntries((r.data || []).map(d => [d.name, d.values?.[0]?.value ?? d.total_value?.value ?? null]));
+    } catch { return {}; }
+  };
+  const out = [];
+
+  let after;
+  for (let i = 0; i < 5; i++) {
+    const feed = await g(`${page.id}/posts`, { fields: 'id,message,created_time,permalink_url,full_picture,status_type,attachments{media_type,unshimmed_url,url},shares,reactions.limit(0).summary(true),comments.limit(0).summary(true)', limit: '50', since, ...(after ? { after } : {}) }, page.access_token);
+    for (const p of feed.data || []) {
+      const date = sydneyDateOf(p.created_time);
+      const links = [...urlsIn(p.message), ...(p.attachments?.data || []).map(a => a.unshimmed_url || a.url).filter(Boolean)];
+      const m = match(c, ctx, p.message, links, date);
+      if (!m) continue;
+      const isVideo = (p.attachments?.data || []).some(a => /video/i.test(a.media_type || '')) || /video/i.test(p.status_type || '');
+      const ins = await insight(p.id, isVideo ? 'post_impressions,post_video_views' : 'post_impressions');
+      out.push({
+        id: `fb-${p.id}`, platform: 'Facebook', url: p.permalink_url, date, text: p.message || '', thumbnail: p.full_picture || null, isVideo,
+        views: num(ins.post_impressions), videoViews: isVideo ? num(ins.post_video_views) : null,
+        likes: num(p.reactions?.summary?.total_count), replies: num(p.comments?.summary?.total_count), reposts: num(p.shares?.count), saves: null, match: m,
+      });
+    }
+    after = feed.paging?.cursors?.after;
+    if (!feed.paging?.next || !after) break;
+  }
+
+  if (page.instagram_business_account) {
+    try {
+      let cursor;
+      for (let i = 0; i < 5; i++) {
+        const feed = await g(`${page.instagram_business_account.id}/media`, { fields: 'id,caption,timestamp,permalink,media_type,media_product_type,media_url,thumbnail_url,like_count,comments_count', limit: '50', ...(cursor ? { after: cursor } : {}) }, page.access_token);
+        let old = false;
+        for (const p of feed.data || []) {
+          if (p.timestamp.slice(0, 10) < since) { old = true; continue; }
+          const date = sydneyDateOf(p.timestamp);
+          const m = match(c, ctx, p.caption, urlsIn(p.caption), date);
+          if (!m) continue;
+          const isVideo = p.media_type === 'VIDEO';
+          const ins = await insight(p.id, 'views,reach,saved,shares');
+          out.push({
+            id: `ig-${p.id}`, platform: 'Instagram', url: p.permalink, date, text: p.caption || '', thumbnail: p.thumbnail_url || (isVideo ? null : p.media_url) || null, isVideo,
+            views: num(ins.views), videoViews: isVideo ? num(ins.views) : null,
+            likes: num(p.like_count), replies: num(p.comments_count), reposts: num(ins.shares), saves: num(ins.saved), match: m,
+          });
+        }
+        cursor = feed.paging?.cursors?.after;
+        if (old || !feed.paging?.next || !cursor) break;
+      }
+    } catch { /* Facebook results stand when Instagram access is missing */ }
+  }
+  return out;
+}
+
+// Who responded to paid Meta campaigns for this client. Spend is never collected.
+export async function audience(c) {
+  const token = process.env.META_ACCESS_TOKEN;
+  const accounts = (process.env.META_AD_ACCOUNT_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (!token || !accounts.length) throw new Error('Meta ad account not connected');
+  const g = (path, params) => getJson(`https://graph.facebook.com/v21.0/${path}?${new URLSearchParams(params)}`, { headers: { Authorization: `Bearer ${token}` } });
+  const campaigns = [];
+  for (const id of accounts) {
+    const acct = id.startsWith('act_') ? id : `act_${id}`;
+    const r = await g(`${acct}/campaigns`, { fields: 'name,start_time', limit: '200' });
+    campaigns.push(...(r.data || []).filter(k => c.meta.campaignAliases.some(a => aliasRegex([a]).test(k.name || ''))));
+  }
+  const specs = { ageGender: ['age', 'gender'], regions: ['region'], placements: ['publisher_platform', 'platform_position'], devices: ['device_platform'] };
+  const groups = Object.fromEntries(Object.keys(specs).map(k => [k, new Map()]));
+  const totals = { impressions: 0, clicks: 0, landingPageViews: 0, videoViews: 0 };
+  for (const camp of campaigns) {
+    for (const [name, keys] of Object.entries(specs)) {
+      let rows = [];
+      try { rows = (await g(`${camp.id}/insights`, { fields: 'impressions,clicks,actions', date_preset: 'maximum', breakdowns: keys.join(','), limit: '200' })).data || []; } catch { /* skip one breakdown */ }
+      for (const row of rows) {
+        const label = keys.map(k => row[k] || 'Unknown').join(' · ');
+        const act = Object.fromEntries((row.actions || []).map(a => [a.action_type, Number(a.value) || 0]));
+        const cur = groups[name].get(label) || { label, impressions: 0, clicks: 0, landingPageViews: 0, videoViews: 0 };
+        cur.impressions += Number(row.impressions) || 0;
+        cur.clicks += act.link_click || 0;
+        cur.landingPageViews += act.landing_page_view || 0;
+        cur.videoViews += act.video_view || 0;
+        groups[name].set(label, cur);
+        if (name === 'devices') Object.keys(totals).forEach(k => { totals[k] += { impressions: Number(row.impressions) || 0, clicks: act.link_click || 0, landingPageViews: act.landing_page_view || 0, videoViews: act.video_view || 0 }[k]; });
+      }
+    }
+  }
+  const rank = m => [...m.values()].sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions);
+  return { campaignCount: campaigns.length, totals, ...Object.fromEntries(Object.entries(groups).map(([k, m]) => [k, rank(m)])) };
+}

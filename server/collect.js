@@ -1,0 +1,94 @@
+import { stock, benchmarks, announcements, news } from './collectors/market.js';
+import { articles, videos, sheet } from './collectors/content.js';
+import { x, meta, audience } from './collectors/social.js';
+import { traffic } from './collectors/ga4.js';
+
+// Order matters: later sources use the article list to match posts and page views.
+const SOURCES = [
+  ['stock', stock], ['benchmarks', benchmarks], ['announcements', announcements], ['articles', articles],
+  ['videos', videos], ['sheet', sheet], ['traffic', traffic],
+  ['x', x], ['meta', meta], ['audience', audience], ['news', news],
+];
+
+const NOT_CONNECTED = /not set|not connected|No sheet connected/i;
+
+/**
+ * Build today's report. Every source is independent: if one fails, the last good
+ * copy of that source is kept and its "updated" stamp is left alone.
+ */
+export async function collect(client, previous = null, only = null) {
+  const report = { version: 1, client: client.slug, generatedAt: new Date().toISOString(), sources: { ...(previous?.sources || {}) }, data: { ...(previous?.data || {}) } };
+  const ctx = { previous: previous?.data || null, articles: previous?.data?.articles || [] };
+  for (const [name, fn] of SOURCES) {
+    if (only && !only.includes(name)) continue;
+    try {
+      const data = await fn(client, ctx);
+      report.data[name] = name === 'x' || name === 'meta' ? mergePosts(previous?.data?.[name], data) : data;
+      report.sources[name] = { status: 'ok', updatedAt: report.generatedAt };
+      if (name === 'articles') ctx.articles = data;
+    } catch (err) {
+      const prev = previous?.sources?.[name];
+      report.sources[name] = {
+        status: NOT_CONNECTED.test(err.message) ? 'not_connected' : 'error',
+        updatedAt: prev?.updatedAt || null,
+        note: String(err.message).slice(0, 160),
+      };
+    }
+  }
+  return report;
+}
+
+// Posts drop out of X's recent search after a week, so keep everything already on file.
+function mergePosts(prev = [], next = []) {
+  const map = new Map(prev.map(p => [p.id, p]));
+  next.forEach(p => map.set(p.id, { ...map.get(p.id), ...p }));
+  return [...map.values()];
+}
+
+/** Shape the stored report for the browser: join the sources and apply manual ticks. */
+export function present(client, report, stored = null) {
+  const d = report?.data || {};
+  // Ticks made on the Check posts page sit on top of anything written in the client settings.
+  const include = new Set([...(client.overrides?.include || []), ...(stored?.include || [])]);
+  const exclude = new Set([...(client.overrides?.exclude || []), ...(stored?.exclude || [])]);
+  (stored?.include || []).forEach(id => exclude.delete(id));
+  const sheetRows = new Map((d.sheet || []).map(r => [r.key, r]));
+  const webViews = new Map((d.traffic?.pages || []).map(p => [p.key, p.views]));
+
+  const arts = (d.articles || []).filter(a => !exclude.has(a.id)).map(a => {
+    const s = sheetRows.get(a.key);
+    const substack = s?.reads ?? null;
+    const website = webViews.get(a.key) ?? null;
+    return { ...a, substackReads: substack, websiteViews: website, reads: substack === null && website === null ? null : (substack || 0) + (website || 0), sends: s?.sends ?? null };
+  });
+
+  // LinkedIn has no approved API access yet, so its posts are entered in the client settings.
+  const manual = (client.manualPosts || []).map(p => ({ thumbnail: null, isVideo: false, views: null, videoViews: null, likes: null, reposts: null, replies: null, saves: null, match: { how: 'manual' }, ...p }));
+  const every = [...(d.x || []), ...(d.meta || []), ...manual];
+  const brief = p => ({ id: p.id, platform: p.platform, date: p.date, text: p.text, url: p.url });
+  const posts = every.filter(p => !exclude.has(p.id));
+  const hidden = every.filter(p => exclude.has(p.id)).map(brief);
+  const social = posts.filter(p => p.match?.how !== 'review' || include.has(p.id)).map(p => ({ ...p, shared: !!p.match?.shared }));
+  const review = posts.filter(p => p.match?.how === 'review' && !include.has(p.id)).map(brief);
+
+  return {
+    generatedAt: report?.generatedAt || null,
+    sources: report?.sources || {},
+    client: {
+      slug: client.slug, name: client.name, legalName: client.legalName, ticker: client.ticker, sector: client.sector, project: client.project,
+      launchDate: client.launchDate, entryPrice: client.entryPrice, logo: client.logo, brand: client.brand, team: client.team,
+      investmentPage: client.investmentPage, newsLabel: client.news.label, commentary: client.commentary || {}, disclosure: client.disclosure || '',
+    },
+    stock: d.stock || null,
+    benchmarks: d.benchmarks || [],
+    announcements: d.announcements || [],
+    articles: arts,
+    videos: d.videos || [],
+    social,
+    review,
+    hidden,
+    traffic: d.traffic ? { sources: d.traffic.sources, cities: d.traffic.cities, devices: d.traffic.devices } : null,
+    audience: d.audience || null,
+    news: d.news || [],
+  };
+}

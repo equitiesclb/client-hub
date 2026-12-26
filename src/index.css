@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* Equities Club supplies the frame (ink green, lime, the arc mark, pill buttons). The client supplies the colour in the data. */
+@theme {
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-deep: var(--deep);
+  --color-lime: #D6F3A9;
+  --color-mint: #F4FFF8;
+  --color-ecgreen: #40AF3A;
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-line: #DFE3E0;
+  --color-wash: #F3F5F3;
+  --color-muted: #55615C;
+  --color-faint: #88928D;
+  --font-sans: "Familjen Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+}
+
+:root { --ink: #041B15; --accent: #40AF3A; --deep: #041B15; --positive: #1E7A2E; --negative: #B42318; }
+
+html, body, #root { height: 100%; }
+body { margin: 0; background: #fff; color: var(--ink); font-family: var(--font-sans); font-size: 15px; -webkit-font-smoothing: antialiased; }
+.num { font-variant-numeric: tabular-nums; }
+/* Headline figures are set condensed, like the headlines on our article cards. */
+.fig { font-family: "Archivo Variable", Arial, sans-serif; font-stretch: 80%; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; line-height: 1; }
+h1, h2 { text-wrap: balance; letter-spacing: -0.01em; }
+.pill { border-radius: 999px; }
+button { cursor: pointer; }
+a { text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media print {
+  aside, .no-print { display: none !important; }
+  html, body, #root { height: auto; }
+  .app-shell, main { display: block !important; overflow: visible !important; height: auto !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  section { break-inside: avoid; }
+}

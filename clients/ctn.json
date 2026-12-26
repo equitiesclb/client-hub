@@ -1,0 +1,99 @@
+{
+  "slug": "ctn",
+  "name": "Catalina Resources",
+  "legalName": "Catalina Resources Limited",
+  "ticker": "CTN",
+  "yahooTicker": "CTN.AX",
+  "sector": "Gold explorer, WA Mid-West",
+  "project": "Badja Gold Project",
+  "launchDate": "2027-01-04",
+  "chartFrom": "2026-12-01",
+  "entryPrice": 0.058,
+  "benchmarks": [
+    {
+      "symbol": "^AXGD",
+      "label": "ASX gold index"
+    },
+    {
+      "symbol": "^AORD",
+      "label": "All Ordinaries"
+    }
+  ],
+  "username": "CTN",
+  "aliases": [
+    "Catalina",
+    "CTN",
+    "Badja",
+    "Gnows Nest"
+  ],
+  "strongAliases": [
+    "Catalina",
+    "ASX: CTN",
+    "ASX:CTN",
+    "$CTN"
+  ],
+  "investmentPage": "",
+  "logo": "/images/ctn-logo.png",
+  "brand": {
+    "ink": "#041B15",
+    "accent": "#F26345",
+    "deep": "#4C2324",
+    "positive": "#1E7A2E",
+    "negative": "#B42318"
+  },
+  "team": [
+    {
+      "name": "Michael Bond",
+      "email": "michael@equitiesclub.com",
+      "phone": "+61 411 739 780"
+    },
+    {
+      "name": "Mark Conway",
+      "email": "mark@equitiesclub.com",
+      "phone": "+61 417 719 922"
+    }
+  ],
+  "x": {
+    "handle": "equitiesclub"
+  },
+  "meta": {
+    "pageNameMatch": "equities club",
+    "campaignAliases": [
+      "catalina",
+      "ctn",
+      "badja"
+    ]
+  },
+  "news": {
+    "label": "Gold and WA exploration news",
+    "queries": [
+      "gold price Australia",
+      "WA gold exploration drilling",
+      "ASX gold explorers",
+      "Murchison gold project",
+      "gold miners Western Australia takeover"
+    ],
+    "relevantTerms": [
+      "gold",
+      "bullion",
+      "drill",
+      "explor",
+      "murchison",
+      "yalgoo",
+      "mid-west",
+      "miner"
+    ],
+    "excludeTerms": [
+      "catalina",
+      "asx:ctn"
+    ]
+  },
+  "sheetCsvUrl": "",
+  "manualPosts": [],
+  "overrides": {
+    "include": [],
+    "exclude": []
+  },
+  "commentary": {},
+  "disclosure": ""
+}
