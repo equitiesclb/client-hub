@@ -53,3 +53,7 @@ The X, Meta, YouTube, GA4 and sheet collectors were ported from the AI1 and FUN 
 ## Branding (December 8)
 
 Equities Club supplies the frame: ink green sidebar, lime panels, the arc mark from the EC logo, pill buttons. The client supplies the colour in the data through `brand.accent` (volume since launch, the launch line) and its logo in `logo`. Text is set in Libre Franklin. The EC website uses Lazare Grotesk, which is licensed. To use the real font, add the woff2 files to `public/fonts` and point `--font-sans` at them.
+
+## Previewing another client
+
+Set the `CLIENT` setting on a Vercel project to another slug in `clients/` (for example `ai1`) and redeploy. Each client keeps its own stored report, so switching back loses nothing.
