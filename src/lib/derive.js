@@ -7,7 +7,7 @@ const sum = (rows, pick) => {
   return total;
 };
 
-export const engagement = p => sum([p], x => (x.likes ?? null) === null && (x.replies ?? null) === null && (x.reposts ?? null) === null && (x.saves ?? null) === null ? null : (x.likes || 0) + (x.replies || 0) + (x.reposts || 0) + (x.saves || 0));
+export const engagement = p => (p.engagements ?? null) !== null ? p.engagements : sum([p], x => (x.likes ?? null) === null && (x.replies ?? null) === null && (x.reposts ?? null) === null && (x.saves ?? null) === null ? null : (x.likes || 0) + (x.replies || 0) + (x.reposts || 0) + (x.saves || 0));
 
 export function derive(r) {
   const c = r.client;
@@ -70,7 +70,7 @@ export function derive(r) {
   const social = {
     posts,
     views: sum(posts, p => p.views),
-    // Video plays only count a figure the platform reports as a play. Post views are never substituted.
+    // Video views: what each platform reports for the video. On X that is the post's public view figure.
     videoPlays: sum([...posts.map(p => ({ v: p.videoViews })), ...yt.map(v => ({ v: v.views }))], x => x.v),
     engagements: sum([...posts.map(p => ({ v: engagement(p) })), ...yt.map(v => ({ v: (v.likes || 0) + (v.comments || 0) }))], x => x.v),
     platforms: [...new Set(posts.map(p => p.platform))],

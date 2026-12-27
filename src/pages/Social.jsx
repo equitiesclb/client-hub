@@ -24,7 +24,7 @@ export default function Social({ r, d }) {
       )}
       <Figures>
         <Stat label="Views" value={fmtCompact(total(rows, p => p.views))} note="Times a post appeared on a screen" />
-        <Stat label="Video plays" value={fmtCompact(total(rows, p => p.videoViews))} note="Times a video was watched" />
+        <Stat label="Video views" value={fmtCompact(total(rows, p => p.videoViews))} note="Across X, Facebook, Instagram, LinkedIn and YouTube" />
         <Stat label="Engagements" value={fmtCompact(total(rows, engagement))} note="Likes, comments, shares, saves" />
         <Stat label="Posts" value={fmtInt(rows.length)} note={tab === 'All' ? null : `On ${tab}`} />
       </Figures>
@@ -35,7 +35,7 @@ export default function Social({ r, d }) {
               <thead>
                 <tr className="text-left text-[13px] text-muted border-b border-ink">
                   <th className="py-2 font-medium" colSpan={2}>Post</th>
-                  <th className={th}>Views</th><th className={th}>Plays</th><th className={th}>Likes</th><th className={th}>Shares</th><th className={th}>Comments</th>
+                  <th className={th}>Views</th><th className={th}>Video views</th><th className={th}>Likes</th><th className={th}>Shares</th><th className={th}>Comments</th>
                 </tr>
               </thead>
               <tbody>
@@ -63,7 +63,7 @@ export default function Social({ r, d }) {
           </div>
         )}
       </Panel>
-      <Updated sources={r.sources} names={['x', 'meta', 'videos']} />
+      <Updated sources={r.sources} names={['x', 'meta', 'ads', 'videos']} />
     </Page>
   );
 }

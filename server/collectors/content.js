@@ -1,4 +1,4 @@
-import { getJson, getText, aliasRegex, stripTags, decodeEntities, canonicalUrl, sydneyDateOf, num } from '../util.js';
+import { getJson, getText, aliasRegex, stripTags, decodeEntities, canonicalUrl, sydneyDateOf, num, env } from '../util.js';
 
 const SITE = 'https://equitiesclub.com';
 
@@ -67,9 +67,9 @@ export async function articles(c) {
 
 // YouTube: videos embedded in matched articles plus anything on the EC channel naming the company.
 export async function videos(c, ctx) {
-  const key = process.env.YOUTUBE_API_KEY;
+  const key = env('YOUTUBE_API_KEY');
   if (!key) throw new Error('YOUTUBE_API_KEY not set');
-  const channel = process.env.YOUTUBE_CHANNEL_ID || 'UCMeY33Ys0V-YKXQr2Rl494g';
+  const channel = env('YOUTUBE_CHANNEL_ID') || 'UCMeY33Ys0V-YKXQr2Rl494g';
   const ids = new Set((ctx.articles || []).filter(a => a.kind === 'dedicated').flatMap(a => a.videoIds || []));
   (ctx.previous?.videos || []).forEach(v => ids.add(v.id));
   const any = aliasRegex(c.aliases);
@@ -93,7 +93,7 @@ export async function videos(c, ctx) {
 // Substack reads and email sends, typed into a Google Sheet published as CSV.
 // Columns: url, reads, sends (header row required, order does not matter).
 export async function sheet(c) {
-  const url = process.env.SHEET_CSV_URL || c.sheetCsvUrl;
+  const url = env('SHEET_CSV_URL') || c.sheetCsvUrl;
   if (!url) throw new Error('No sheet connected yet');
   const csv = await getText(url);
   const rows = csv.trim().split(/\r?\n/).map(line => {

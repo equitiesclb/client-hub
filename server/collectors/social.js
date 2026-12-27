@@ -1,4 +1,4 @@
-import { getJson, aliasRegex, canonicalUrl, sydneyDateOf, num } from '../util.js';
+import { getJson, aliasRegex, canonicalUrl, sydneyDateOf, num, env } from '../util.js';
 
 // How a post gets tied to a client:
 //   named    the post names the company
@@ -18,7 +18,7 @@ const urlsIn = (text = '') => [...text.matchAll(/https?:\/\/[^\s)]+/g)].map(m =>
 
 // X: posts from the EC account's timeline, then a refresh of every post already on file.
 export async function x(c, ctx) {
-  const token = process.env.TWITTER_BEARER_TOKEN;
+  const token = env('TWITTER_BEARER_TOKEN');
   if (!token) throw new Error('TWITTER_BEARER_TOKEN not set');
   const h = { headers: { Authorization: `Bearer ${token}` } };
   const fields = 'tweet.fields=created_at,public_metrics,entities,attachments&expansions=attachments.media_keys&media.fields=type,preview_image_url,url,public_metrics';
@@ -67,7 +67,7 @@ export async function x(c, ctx) {
 
 // Facebook and Instagram posts from the EC page, read-only.
 export async function meta(c, ctx) {
-  const token = process.env.META_ACCESS_TOKEN;
+  const token = env('META_ACCESS_TOKEN');
   if (!token) throw new Error('META_ACCESS_TOKEN not set');
   const g = (path, params, cred = token) => getJson(`https://graph.facebook.com/v21.0/${path}?${new URLSearchParams(params)}`, { headers: { Authorization: `Bearer ${cred}` } });
   const pages = await g('me/accounts', { fields: 'id,name,access_token,instagram_business_account', limit: '100' });
@@ -136,8 +136,8 @@ export async function meta(c, ctx) {
 
 // Who responded to paid Meta campaigns for this client. Spend is never collected.
 export async function audience(c) {
-  const token = process.env.META_ACCESS_TOKEN;
-  const accounts = (process.env.META_AD_ACCOUNT_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+  const token = env('META_ACCESS_TOKEN');
+  const accounts = (env('META_AD_ACCOUNT_IDS') || '').split(',').map(s => s.trim()).filter(Boolean);
   if (!token || !accounts.length) throw new Error('Meta ad account not connected');
   const g = (path, params) => getJson(`https://graph.facebook.com/v21.0/${path}?${new URLSearchParams(params)}`, { headers: { Authorization: `Bearer ${token}` } });
   const campaigns = [];
@@ -168,4 +168,52 @@ export async function audience(c) {
   }
   const rank = m => [...m.values()].sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions);
   return { campaignCount: campaigns.length, totals, ...Object.fromEntries(Object.entries(groups).map(([k, m]) => [k, rank(m)])) };
+}
+
+// Paid delivery on Facebook and Instagram, one row per promoted post per platform. Spend is never collected.
+export async function ads(c) {
+  const token = env('META_ACCESS_TOKEN');
+  const accounts = env('META_AD_ACCOUNT_IDS').split(',').map(s => s.trim()).filter(Boolean);
+  if (!token || !accounts.length) throw new Error('Meta ad account not connected');
+  const g = (path, params) => getJson(`https://graph.facebook.com/v21.0/${path}?${new URLSearchParams(params)}`, { headers: { Authorization: `Bearer ${token}` } });
+  const rows = new Map();
+  for (const id of accounts) {
+    const acct = id.startsWith('act_') ? id : `act_${id}`;
+    const list = await g(`${acct}/campaigns`, { fields: 'name,start_time', limit: '200' });
+    const campaigns = (list.data || []).filter(k => c.meta.campaignAliases.some(a => aliasRegex([a]).test(k.name || '')));
+    for (const camp of campaigns) {
+      const creative = new Map();
+      try {
+        const r = await g(`${camp.id}/ads`, { fields: 'id,name,created_time,creative{effective_object_story_id,thumbnail_url,body,title,object_type,instagram_permalink_url}', limit: '200' });
+        (r.data || []).forEach(a => creative.set(a.id, a));
+      } catch { /* figures still count without the artwork */ }
+      const ins = await g(`${camp.id}/insights`, { level: 'ad', fields: 'ad_id,ad_name,impressions,reach,actions', breakdowns: 'publisher_platform', date_preset: 'maximum', limit: '500' });
+      for (const row of ins.data || []) {
+        const ad = creative.get(row.ad_id);
+        const cr = ad?.creative || {};
+        const platform = row.publisher_platform === 'instagram' ? 'Instagram' : 'Facebook';
+        const key = `${cr.effective_object_story_id || row.ad_id}-${platform}`;
+        const act = Object.fromEntries((row.actions || []).map(a => [a.action_type, Number(a.value) || 0]));
+        const story = (cr.effective_object_story_id || '').split('_');
+        const cur = rows.get(key) || {
+          id: `ad-${key}`, platform, paid: true, match: { how: 'paid' },
+          url: platform === 'Instagram' && cr.instagram_permalink_url ? cr.instagram_permalink_url : story.length === 2 ? `https://www.facebook.com/${story[0]}/posts/${story[1]}` : null,
+          date: sydneyDateOf(ad?.created_time || camp.start_time), text: cr.body || cr.title || row.ad_name || camp.name, thumbnail: cr.thumbnail_url || null,
+          isVideo: false, views: 0, videoViews: 0, reach: 0, engagements: 0, clicks: 0, likes: 0, replies: 0, reposts: 0, saves: 0,
+        };
+        cur.views += Number(row.impressions) || 0;
+        cur.reach += Number(row.reach) || 0;
+        cur.videoViews += act.video_view || 0;
+        cur.engagements += act.post_engagement || 0;
+        cur.clicks += act.link_click || 0;
+        cur.likes += act.post_reaction || 0;
+        cur.replies += act.comment || 0;
+        cur.reposts += act.post || 0;
+        cur.saves += act['onsite_conversion.post_save'] || 0;
+        cur.isVideo = cur.isVideo || cur.videoViews > 0 || /video/i.test(cr.object_type || '');
+        rows.set(key, cur);
+      }
+    }
+  }
+  return [...rows.values()].map(r => ({ ...r, videoViews: r.isVideo ? r.videoViews : null }));
 }

@@ -1,13 +1,14 @@
+import { env } from '../util.js';
 // Website views per article and where the readers came from.
 export async function traffic(c, ctx) {
-  const raw = process.env.GA4_SERVICE_ACCOUNT_JSON;
+  const raw = env('GA4_SERVICE_ACCOUNT_JSON');
   if (!raw) throw new Error('GA4_SERVICE_ACCOUNT_JSON not set');
   const arts = ctx.articles || [];
   if (!arts.length) return { pages: [], sources: [], cities: [], devices: [] };
   const { BetaAnalyticsDataClient } = await import('@google-analytics/data');
   const cred = JSON.parse(raw);
   const client = new BetaAnalyticsDataClient({ credentials: { client_email: cred.client_email, private_key: cred.private_key }, projectId: cred.project_id });
-  const property = `properties/${process.env.GA4_PROPERTY_ID || '427377176'}`;
+  const property = `properties/${env('GA4_PROPERTY_ID') || '427377176'}`;
   const dateRanges = [{ startDate: c.chartFrom, endDate: 'today' }];
   const pathOf = a => `/${a.key.split('/').slice(1).join('/')}`;
   const filterFor = list => ({ orGroup: { expressions: list.map(a => ({ filter: { fieldName: 'pagePath', stringFilter: { matchType: 'BEGINS_WITH', value: pathOf(a) } } })) } });

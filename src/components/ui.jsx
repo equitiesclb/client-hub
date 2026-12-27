@@ -52,7 +52,7 @@ export function Empty({ title, children }) {
   return <p className="text-[14px] text-muted py-2 max-w-[60ch]"><span className="font-semibold text-ink">{title}{children ? '. ' : ''}</span>{children}</p>;
 }
 
-const LABELS = { stock: 'Price and volume', benchmarks: 'Index comparison', announcements: 'ASX announcements', articles: 'Articles', videos: 'YouTube', sheet: 'Newsletter reads', traffic: 'Website traffic', x: 'X', meta: 'Facebook and Instagram', audience: 'Audience', news: 'Sector news' };
+const LABELS = { ads: 'Promoted posts', stock: 'Price and volume', benchmarks: 'Index comparison', announcements: 'ASX announcements', articles: 'Articles', videos: 'YouTube', sheet: 'Newsletter reads', traffic: 'Website traffic', x: 'X', meta: 'Facebook and Instagram', audience: 'Audience', news: 'Sector news' };
 
 // Says when each number was last refreshed. A source that failed today keeps its older stamp.
 export function Updated({ sources, names }) {
@@ -89,7 +89,7 @@ export function Video({ v }) {
         )}
       </div>
       <a href={v.url} target="_blank" rel="noreferrer" className="block text-[14.5px] font-semibold text-ink mt-2 leading-snug hover:underline">{v.title}</a>
-      <div className="text-[13px] text-muted num">{fmtDate(v.date)}, {fmtInt(v.views)} plays</div>
+      <div className="text-[13px] text-muted num">{fmtDate(v.date)}, {fmtInt(v.views)} views</div>
     </div>
   );
 }

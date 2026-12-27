@@ -2,8 +2,21 @@ export const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; ECClientHub/1.0)' };
 
 export async function getJson(url, opts = {}) {
   const res = await fetch(url, { ...opts, headers: { ...UA, Accept: 'application/json', ...(opts.headers || {}) }, signal: AbortSignal.timeout(opts.timeout || 20000) });
-  if (!res.ok) throw new Error(`${new URL(url).hostname} returned ${res.status}`);
+  if (!res.ok) {
+    // Say why, in the service's own words, so a failed source can be fixed without the logs. Long strings are cut in case a service echoes a key back.
+    let why = '';
+    try { const b = await res.json(); why = String(b?.error?.message || b?.detail || b?.title || b?.error || '').replace(/[A-Za-z0-9_\-|]{30,}/g, '[cut]').slice(0, 110); } catch { /* no body */ }
+    throw new Error(`${new URL(url).hostname} returned ${res.status}${why ? `: ${why}` : ''}`);
+  }
   return res.json();
+}
+
+// A setting pasted as NAME=value, or wrapped in quotes, still works.
+export function env(name) {
+  let v = (process.env[name] || '').trim();
+  if (v.startsWith(`${name}=`)) v = v.slice(name.length + 1).trim();
+  if (/^(".*"|'.*')$/s.test(v)) v = v.slice(1, -1);
+  return v;
 }
 
 export async function getText(url, opts = {}) {
