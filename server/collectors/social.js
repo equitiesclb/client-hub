@@ -91,7 +91,9 @@ export async function meta(c, ctx) {
       const m = match(c, ctx, p.message, links, date);
       if (!m) continue;
       const isVideo = (p.attachments?.data || []).some(a => /video/i.test(a.media_type || '')) || /video/i.test(p.status_type || '');
-      const ins = await insight(p.id, isVideo ? 'post_impressions,post_video_views' : 'post_impressions');
+      // Meta is replacing post_impressions with post_media_view, so ask for each on its own and take whichever answers.
+      const ins = { ...(await insight(p.id, 'post_impressions')), ...(isVideo ? await insight(p.id, 'post_video_views') : {}) };
+      if (ins.post_impressions === undefined || ins.post_impressions === null) ins.post_impressions = (await insight(p.id, 'post_media_view')).post_media_view ?? null;
       // Asked for separately: if Meta refuses one of these, the main figures above still stand.
       const more = { ...(await insight(p.id, 'post_impressions_unique')), ...(isVideo ? await insight(p.id, 'post_video_avg_time_watched') : {}) };
       out.push({
