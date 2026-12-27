@@ -11,7 +11,7 @@ export const MARKS = {
 };
 export const MarkDot = ({ type }) => <span className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0" style={MARKS[type].hollow ? { border: `2px solid ${MARKS[type].color}`, background: '#fff' } : { background: MARKS[type].color }} />;
 const GRID = '#E9ECEA';
-const AXIS = { fontSize: 12, fill: '#55615C', fontFamily: '"Familjen Grotesk Variable", Arial, sans-serif' };
+const AXIS = { fontSize: 12, fill: '#55615C', fontFamily: '"Libre Franklin Variable", Arial, sans-serif' };
 
 function Dot({ cx, cy, payload }) {
   if (!payload.marks?.length || cx == null) return null;

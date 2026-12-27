@@ -1,0 +1,98 @@
+{
+  "slug": "ai1",
+  "name": "Adisyn",
+  "legalName": "Adisyn Limited",
+  "ticker": "AI1",
+  "yahooTicker": "AI1.AX",
+  "sector": "Graphene, semiconductors, defence technology",
+  "project": "",
+  "launchDate": "2026-04-20",
+  "chartFrom": "2026-03-20",
+  "entryPrice": 0.055,
+  "benchmarks": [
+    {
+      "symbol": "^AXIJ",
+      "label": "ASX tech index"
+    },
+    {
+      "symbol": "^AORD",
+      "label": "All Ordinaries"
+    }
+  ],
+  "username": "AI1",
+  "aliases": [
+    "Adisyn",
+    "AI1",
+    "2D Generation"
+  ],
+  "strongAliases": [
+    "Adisyn",
+    "ASX: AI1",
+    "ASX:AI1",
+    "$AI1"
+  ],
+  "investmentPage": "",
+  "logo": "/images/ai1-logo.png",
+  "brand": {
+    "ink": "#041B15",
+    "accent": "#25A8E0",
+    "deep": "#12324A",
+    "positive": "#1E7A2E",
+    "negative": "#B42318"
+  },
+  "team": [
+    {
+      "name": "Michael Bond",
+      "email": "michael@equitiesclub.com",
+      "phone": "+61 411 739 780"
+    },
+    {
+      "name": "Mark Conway",
+      "email": "mark@equitiesclub.com",
+      "phone": "+61 417 719 922"
+    }
+  ],
+  "x": {
+    "handle": "equitiesclub"
+  },
+  "meta": {
+    "pageNameMatch": "equities club",
+    "campaignAliases": [
+      "adisyn",
+      "ai1"
+    ]
+  },
+  "news": {
+    "label": "Chips, graphene and defence news",
+    "queries": [
+      "semiconductor graphene interconnect",
+      "AI chips TSMC",
+      "ASX defence technology drones",
+      "stealth drone radar",
+      "Israel defence technology"
+    ],
+    "relevantTerms": [
+      "chip",
+      "semiconductor",
+      "graphene",
+      "drone",
+      "defence",
+      "defense",
+      "radar",
+      "tsmc",
+      "nvidia"
+    ],
+    "excludeTerms": [
+      "adisyn",
+      "asx:ai1"
+    ]
+  },
+  "sheetCsvUrl": "",
+  "manualPosts": [],
+  "overrides": {
+    "include": [],
+    "exclude": []
+  },
+  "commentary": {},
+  "disclosure": ""
+}

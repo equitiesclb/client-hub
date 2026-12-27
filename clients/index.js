@@ -1,7 +1,8 @@
 import ctn from './ctn.json' with { type: 'json' };
+import ai1 from './ai1.json' with { type: 'json' };
 
 // One entry per client. Adding a company is a new settings file and a line here.
-const CLIENTS = { ctn };
+const CLIENTS = { ctn, ai1 };
 
 export function loadClient(slug = process.env.CLIENT || 'ctn') {
   const c = CLIENTS[String(slug).toLowerCase()];

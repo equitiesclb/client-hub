@@ -5,7 +5,7 @@ import { Panel } from './ui.jsx';
 // The company is the ink line. The two index colours were checked for colour-blind separation.
 const COLOURS = { own: 'var(--ink)', b0: '#C27A0E', b1: '#1F6FB5' };
 const GRID = '#E9ECEA';
-const AXIS = { fontSize: 12, fill: '#55615C', fontFamily: '"Familjen Grotesk Variable", Arial, sans-serif' };
+const AXIS = { fontSize: 12, fill: '#55615C', fontFamily: '"Libre Franklin Variable", Arial, sans-serif' };
 const HEIGHT = 280; const TOP = 12; const BOTTOM = 30;
 
 function Tip({ active, payload, series }) {

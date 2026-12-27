@@ -4,7 +4,7 @@ import { Page, Panel, Figures, Stat, Lede, Empty, Updated } from '../components/
 import { fmtInt, fmtCompact, fmtDate, fmtDay } from '../lib/format.js';
 
 const KIND = { dedicated: { color: 'var(--ink)', label: 'Dedicated article' }, shared: { color: '#A9B2AD', label: 'Weekly wrap mention' } };
-const AXIS = { fontSize: 12, fill: '#55615C', fontFamily: '"Familjen Grotesk Variable", Arial, sans-serif' };
+const AXIS = { fontSize: 12, fill: '#55615C', fontFamily: '"Libre Franklin Variable", Arial, sans-serif' };
 
 function Tip({ active, payload }) {
   const p = active && payload?.[0]?.payload;

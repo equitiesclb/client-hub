@@ -14,7 +14,7 @@
   --color-wash: #F3F5F3;
   --color-muted: #55615C;
   --color-faint: #88928D;
-  --font-sans: "Familjen Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Libre Franklin Variable", "Helvetica Neue", Arial, sans-serif;
 }
 
 :root { --ink: #041B15; --accent: #40AF3A; --deep: #041B15; --positive: #1E7A2E; --negative: #B42318; }
