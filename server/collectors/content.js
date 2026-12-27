@@ -47,19 +47,37 @@ async function viaFeed() {
 
 // Scan equitiesclub.com for anything published about this company.
 // Company named in the headline counts as dedicated. Named only in the body (a weekly wrap) counts as shared.
-export async function articles(c) {
+// The site's page builder leaves the REST body empty, so a mention inside a weekly wrap can only be seen on the page itself.
+// Each page is read once and the verdict kept, so later runs only read new posts.
+async function pageBody(url) {
+  const html = await getText(url, { timeout: 15000 });
+  const main = (html.match(/<article[\s\S]*?<\/article>/i) || [''])[0];
+  return { text: stripTags(main.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ')), html: main };
+}
+
+export async function articles(c, ctx = {}) {
   const since = new Date(new Date(c.launchDate).getTime() - 3 * 86400000).toISOString().slice(0, 10);
   let posts;
   try { posts = await viaRest(c, since); } catch { posts = (await viaFeed()).filter(p => p.publishedAt.slice(0, 10) >= since); }
+  const scan = { ...(ctx.previous?.articleScan || {}) };
+  const strong = aliasRegex(c.strongAliases);
+  const started = Date.now();
+  const todo = posts.filter(p => !classify(c, p.title, stripTags(p.html)) && stripTags(p.html).trim().length < 200 && !(p.id in scan));
+  for (let i = 0; i < todo.length && Date.now() - started < 30000; i += 6) {
+    await Promise.all(todo.slice(i, i + 6).map(async p => {
+      try { const body = await pageBody(p.url); scan[p.id] = strong.test(body.text) ? { v: ytIds(body.html) } : 0; } catch { /* try again next run */ }
+    }));
+  }
+  ctx.articleScan = scan;
   const matched = [];
   for (const p of posts) {
-    const kind = classify(c, p.title, stripTags(p.html));
+    const kind = classify(c, p.title, stripTags(p.html)) || (scan[p.id] ? 'shared' : null);
     if (!kind) continue;
     matched.push({
       id: p.id, url: p.url, key: canonicalUrl(p.url), title: p.title, image: p.image,
       date: sydneyDateOf(p.publishedAt), kind,
       isWrap: /weekly-wrap|\/wraps?\//i.test(p.url) || /weekly wrap/i.test(p.title),
-      videoIds: ytIds(p.html),
+      videoIds: [...new Set([...ytIds(p.html), ...((scan[p.id] && scan[p.id].v) || [])])],
     });
   }
   return matched.sort((a, b) => a.date.localeCompare(b.date));

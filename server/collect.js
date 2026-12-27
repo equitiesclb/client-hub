@@ -25,7 +25,7 @@ export async function collect(client, previous = null, only = null) {
       const data = await fn(client, ctx);
       report.data[name] = name === 'x' || name === 'meta' ? mergePosts(previous?.data?.[name], data) : data;
       report.sources[name] = { status: 'ok', updatedAt: report.generatedAt };
-      if (name === 'articles') ctx.articles = data;
+      if (name === 'articles') { ctx.articles = data; if (ctx.articleScan) report.data.articleScan = ctx.articleScan; }
     } catch (err) {
       const prev = previous?.sources?.[name];
       report.sources[name] = {
