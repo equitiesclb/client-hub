@@ -92,7 +92,10 @@ export async function meta(c, ctx) {
       if (!m) continue;
       const isVideo = (p.attachments?.data || []).some(a => /video/i.test(a.media_type || '')) || /video/i.test(p.status_type || '');
       const ins = await insight(p.id, isVideo ? 'post_impressions,post_video_views' : 'post_impressions');
+      // Asked for separately: if Meta refuses one of these, the main figures above still stand.
+      const more = { ...(await insight(p.id, 'post_impressions_unique')), ...(isVideo ? await insight(p.id, 'post_video_avg_time_watched') : {}) };
       out.push({
+        reach: num(more.post_impressions_unique), avgWatchSec: more.post_video_avg_time_watched ? Math.round(more.post_video_avg_time_watched / 1000) : null,
         id: `fb-${p.id}`, platform: 'Facebook', url: p.permalink_url, date, text: p.message || '', thumbnail: p.full_picture || null, isVideo,
         views: num(ins.post_impressions), videoViews: isVideo ? num(ins.post_video_views) : null,
         likes: num(p.reactions?.summary?.total_count), replies: num(p.comments?.summary?.total_count), reposts: num(p.shares?.count), saves: null, match: m,
@@ -115,7 +118,9 @@ export async function meta(c, ctx) {
           if (!m) continue;
           const isVideo = p.media_type === 'VIDEO';
           const ins = await insight(p.id, 'views,reach,saved,shares');
+          const watch = p.media_product_type === 'REELS' ? await insight(p.id, 'ig_reels_avg_watch_time') : {};
           out.push({
+            reach: num(ins.reach), avgWatchSec: watch.ig_reels_avg_watch_time ? Math.round(watch.ig_reels_avg_watch_time / 1000) : null,
             id: `ig-${p.id}`, platform: 'Instagram', url: p.permalink, date, text: p.caption || '', thumbnail: p.thumbnail_url || (isVideo ? null : p.media_url) || null, isVideo,
             views: num(ins.views), videoViews: isVideo ? num(ins.views) : null,
             likes: num(p.like_count), replies: num(p.comments_count), reposts: num(ins.shares), saves: num(ins.saved), match: m,

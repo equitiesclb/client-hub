@@ -39,6 +39,8 @@ export function Sidebar({ active, onNavigate, team, staff, waiting }) {
               <a className="block text-white/70 hover:underline num" href={`tel:${p.phone.replace(/\s/g, '')}`}>{p.phone}</a>
             </div>
           ))}
+          <a href={`https://wa.me/${team[0].phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${team[0].name.split(' ')[0]}, I'm looking at the ${c.ticker} dashboard`)}`} target="_blank" rel="noreferrer"
+            className="pill no-print block text-center bg-lime text-ink font-bold text-[14px] px-4 py-2.5 mt-5 hover:bg-white">Message us</a>
           <img src="/images/equities-club-logo-light.svg" alt="Equities Club" className="h-5 mt-6" />
         </div>
       )}

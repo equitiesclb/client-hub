@@ -94,5 +94,28 @@
     "exclude": []
   },
   "commentary": {},
-  "disclosure": ""
+  "disclosure": "",
+  "subscribers": 31216,
+  "highlights": [
+    {
+      "title": "Two of our five most-read articles ever",
+      "text": "The Adisyn launch article and the stealth-drone follow-up both sit in the Equities Club all-time top five."
+    },
+    {
+      "title": "From 6.8c to 20c in four trading days",
+      "text": "Launch week took in the portfolio addition, the chip result, the drone licence and a $14 million raise."
+    }
+  ],
+  "showcase": [
+    {
+      "src": "/images/ai1/ai1-monster-week.jpg",
+      "alt": "Graphic headed AI1's Monster Week, listing each day's news",
+      "caption": "Launch week summary, shared on social and in the Sunday wrap"
+    },
+    {
+      "src": "/images/ai1/ai1-asx-chart.jpg",
+      "alt": "AI1 share price chart with each launch week event marked",
+      "caption": "The share price with each announcement marked"
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-import { Page, Panel, Figures, Stat, Lede, Empty, Updated } from '../components/ui.jsx';
+import { Page, Panel, Figures, Stat, Lede, Empty, Updated, Video } from '../components/ui.jsx';
 import MarketChart from '../components/MarketChart.jsx';
 import { fmtInt, fmtCompact, fmtPrice, fmtPct, fmtDate, plural, count, cap } from '../lib/format.js';
 
@@ -30,6 +30,17 @@ export default function Overview({ r, d, go }) {
         <Stat label="Engagements" value={fmtCompact(d.social.engagements)} note="Likes, comments, shares, saves" />
       </Figures>
 
+      {c.highlights?.length > 0 && (
+        <div className="grid sm:grid-cols-2 gap-x-10 border-t-2 border-ink">
+          {c.highlights.map(h => (
+            <div key={h.title} className="py-4 border-b border-line">
+              <div className="text-[17px] font-bold text-ink leading-snug">{h.title}</div>
+              <p className="text-[14px] text-muted mt-1 leading-snug">{h.text}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
       <MarketChart r={r} d={d} />
 
       <div className="grid lg:grid-cols-2 gap-10">
@@ -54,13 +65,7 @@ export default function Overview({ r, d, go }) {
         <Panel title="Videos">
           {!r.videos.length ? <Empty title="None yet">Interviews and explainers appear here the morning after they go up.</Empty> : (
             <div className="grid sm:grid-cols-2 gap-5">
-              {r.videos.slice(-4).reverse().map(v => (
-                <a key={v.id} href={v.url} target="_blank" rel="noreferrer" className="group block">
-                  <div className="aspect-video bg-ink overflow-hidden">{v.thumbnail && <img src={v.thumbnail} alt="" className="w-full h-full object-cover" />}</div>
-                  <div className="text-[14.5px] font-semibold text-ink mt-2 leading-snug group-hover:underline">{v.title}</div>
-                  <div className="text-[13px] text-muted num">{fmtDate(v.date)}, {fmtInt(v.views)} plays</div>
-                </a>
-              ))}
+              {r.videos.slice(-4).reverse().map(v => <Video key={v.id} v={v} />)}
             </div>
           )}
         </Panel>

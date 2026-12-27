@@ -78,6 +78,7 @@ export function present(client, report, stored = null) {
       slug: client.slug, name: client.name, legalName: client.legalName, ticker: client.ticker, sector: client.sector, project: client.project,
       launchDate: client.launchDate, entryPrice: client.entryPrice, logo: client.logo, brand: client.brand, team: client.team,
       investmentPage: client.investmentPage, newsLabel: client.news.label, commentary: client.commentary || {}, disclosure: client.disclosure || '',
+      highlights: client.highlights || [], showcase: client.showcase || [], subscribers: client.subscribers || null,
     },
     stock: d.stock || null,
     benchmarks: d.benchmarks || [],

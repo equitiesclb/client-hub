@@ -32,8 +32,21 @@ export default function Content({ r, d }) {
         <Stat label="Article reads" value={fmtInt(d.content.reads)} note="Newsletter and website" />
         <Stat label="Dedicated articles" value={fmtInt(d.content.dedicated.length)} note={`About ${r.client.name} alone`} />
         <Stat label="Weekly wrap mentions" value={fmtInt(d.content.shared.length)} note="Covered alongside other companies" />
-        <Stat label="Emails sent" value={fmtCompact(d.content.sends)} note="To Equities Club subscribers" />
+        <Stat label="Emails sent" value={fmtCompact(d.content.sends)} note={r.client.subscribers ? `To a list of ${fmtInt(r.client.subscribers)} investors` : 'To Equities Club subscribers'} />
       </Figures>
+
+      {r.client.showcase?.length > 0 && (
+        <Panel title="Launch creative" sub="Graphics we made to carry the story on social and in the newsletter">
+          <div className="grid sm:grid-cols-2 gap-5">
+            {r.client.showcase.map(g => (
+              <figure key={g.src}>
+                <a href={g.src} target="_blank" rel="noreferrer"><img src={g.src} alt={g.alt} loading="lazy" className="w-full border border-line" /></a>
+                {g.caption && <figcaption className="text-[13px] text-muted mt-2">{g.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </Panel>
+      )}
 
       <div className="grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-10">
         <Panel title="Reads per article" sub="In order of publication">

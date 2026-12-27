@@ -49,6 +49,7 @@ export default function Social({ r, d }) {
                     <td className="py-3">
                       <div className="text-[13px] text-muted"><span className="font-bold text-ink">{p.platform}</span>, {fmtDate(p.date)}{p.isVideo ? ', video' : ''}{p.shared ? ', weekly wrap' : ''}</div>
                       <a href={p.url} target="_blank" rel="noreferrer" className="block text-ink leading-snug mt-0.5 line-clamp-2 hover:underline max-w-[52ch]">{p.text || 'Open post'}</a>
+                      {(p.reach || p.avgWatchSec) && <div className="text-[13px] text-muted num mt-1">{[p.reach && `Reached ${fmtCompact(p.reach)} people`, p.avgWatchSec && `watched for ${p.avgWatchSec} seconds on average`].filter(Boolean).join(', ')}</div>}
                     </td>
                     <td className={`${td} font-bold`}>{fmtCompact(p.views)}</td>
                     <td className={td}>{fmtCompact(p.videoViews)}</td>

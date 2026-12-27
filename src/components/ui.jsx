@@ -1,4 +1,5 @@
-import { fmtStamp } from '../lib/format.js';
+import { useState } from 'react';
+import { fmtStamp, fmtDate, fmtInt } from '../lib/format.js';
 
 // A ruled section. No boxes: the heavy top rule and the heading do the separating.
 export function Panel({ title, sub, right, children, className = '' }) {
@@ -71,3 +72,24 @@ export const Disclosure = ({ text }) => (text ? <p className="text-[12px] text-f
 export const Kind = ({ children }) => <span className="text-muted">{children}</span>;
 
 export const Page = ({ children }) => <div className="px-5 sm:px-10 py-8 space-y-10 max-w-[1180px]">{children}</div>;
+
+// A video plays where it sits. YouTube only loads once someone presses play.
+export function Video({ v }) {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div>
+      <div className="aspect-video bg-ink overflow-hidden">
+        {playing ? (
+          <iframe className="w-full h-full" src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0`} title={v.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+        ) : (
+          <button onClick={() => setPlaying(true)} aria-label={`Play ${v.title}`} className="group relative block w-full h-full">
+            {v.thumbnail && <img src={v.thumbnail} alt="" className="w-full h-full object-cover" />}
+            <span className="pill no-print absolute left-3 bottom-3 bg-lime text-ink text-[13px] font-bold px-4 py-1.5 group-hover:bg-white">Play</span>
+          </button>
+        )}
+      </div>
+      <a href={v.url} target="_blank" rel="noreferrer" className="block text-[14.5px] font-semibold text-ink mt-2 leading-snug hover:underline">{v.title}</a>
+      <div className="text-[13px] text-muted num">{fmtDate(v.date)}, {fmtInt(v.views)} plays</div>
+    </div>
+  );
+}
