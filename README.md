@@ -57,3 +57,5 @@ Equities Club supplies the frame: ink green sidebar, lime panels, the arc mark f
 ## Previewing another client
 
 Set the `CLIENT` setting on a Vercel project to another slug in `clients/` (for example `ai1`) and redeploy. Each client keeps its own stored report, so switching back loses nothing.
+
+The Meta key needs pages_read_user_content as well as ads_read, and lasts 60 days when made in the Graph API Explorer and extended.
