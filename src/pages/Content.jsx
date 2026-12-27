@@ -30,9 +30,9 @@ export default function Content({ r, d }) {
       <Lede>{d.text.content}</Lede>
       <Figures>
         <Stat label="Article reads" value={fmtInt(d.content.reads)} note="Newsletter and website" />
-        <Stat label="Dedicated articles" value={fmtInt(d.content.dedicated.length)} note={`About ${r.client.name} alone`} />
-        <Stat label="Weekly wrap mentions" value={fmtInt(d.content.shared.length)} note="Covered alongside other companies" />
-        <Stat label="Emails sent" value={fmtCompact(d.content.sends)} note={r.client.subscribers ? `To a list of ${fmtInt(r.client.subscribers)} investors` : 'To Equities Club subscribers'} />
+        <Stat label="Articles" value={fmtInt(d.content.dedicated.length + d.content.shared.length)} note={`Covering ${r.client.name}`} />
+        <Stat label="Emails sent" value={fmtCompact(d.content.sends)} note="Newsletter sends" />
+        <Stat label="Subscribers" value={r.client.subscribers ? fmtInt(r.client.subscribers) : '–'} note="On the Equities Club list" />
       </Figures>
 
       {r.client.showcase?.length > 0 && (

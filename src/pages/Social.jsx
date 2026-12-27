@@ -23,10 +23,9 @@ export default function Social({ r, d }) {
         </div>
       )}
       <Figures>
-        <Stat label="Views" value={fmtCompact(total(rows, p => p.views))} note="Times a post appeared on a screen" />
+        <Stat label="Impressions" value={fmtCompact(total(rows, p => p.views))} note="Times a post appeared on a screen" />
         <Stat label="Video views" value={fmtCompact(total(rows, p => p.videoViews))} note="Across X, Facebook, Instagram, LinkedIn and YouTube" />
-        <Stat label="Engagements" value={fmtCompact(total(rows, engagement))} note="Likes, comments, shares, saves" />
-        <Stat label="Posts" value={fmtInt(rows.length)} note={tab === 'All' ? null : `On ${tab}`} />
+        <Stat label="Engagements" value={fmtCompact(total(rows, engagement))} note="Likes, comments, shares, saves and clicks" />
       </Figures>
       <Panel title="Every post" sub="Most seen first">
         {!rows.length ? <Empty title="None yet">Posts naming {r.client.name}, or linking to an article about it, are collected each morning.</Empty> : (
