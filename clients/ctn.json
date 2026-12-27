@@ -88,7 +88,7 @@
       "asx:ctn"
     ]
   },
-  "sheetCsvUrl": "",
+  "sheetCsvUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vT5jIWaYdaswh6Do-Qdd7uP16xr14wtCzCpo_jnLzBfNyZMTdmZa5apAbtYL-6LcRgy7rfgp_OemEB1/pub?output=csv",
   "manualPosts": [],
   "overrides": {
     "include": [],
