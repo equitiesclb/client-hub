@@ -16,7 +16,7 @@ function match(c, ctx, text, urls, date) {
 
 const urlsIn = (text = '') => [...text.matchAll(/https?:\/\/[^\s)]+/g)].map(m => m[0]);
 
-// X: recent posts from the EC account, then a refresh of every post already on file.
+// X: posts from the EC account's timeline, then a refresh of every post already on file.
 export async function x(c, ctx) {
   const token = process.env.TWITTER_BEARER_TOKEN;
   if (!token) throw new Error('TWITTER_BEARER_TOKEN not set');
@@ -40,8 +40,21 @@ export async function x(c, ctx) {
       };
     });
   };
-  const recent = map(await getJson(`https://api.twitter.com/2/tweets/search/recent?query=${encodeURIComponent(`from:${c.x.handle} -is:retweet -is:reply`)}&max_results=100&${fields}`, h));
-  const known = (ctx.previous?.social || []).filter(p => p.platform === 'X').map(p => p.id.slice(2));
+  // The account timeline reaches back about 3,200 posts, where search stops at seven days.
+  // First run for a client reads back to chartFrom. After that, only the last ten days.
+  const known = (ctx.previous?.x || []).map(p => p.id.slice(2));
+  const tenDaysAgo = new Date(Date.now() - 10 * 86400000).toISOString().slice(0, 10);
+  const from = known.length && tenDaysAgo > c.chartFrom ? tenDaysAgo : c.chartFrom;
+  const user = await getJson(`https://api.twitter.com/2/users/by/username/${c.x.handle}`, h);
+  if (!user.data?.id) throw new Error(`X account @${c.x.handle} not found`);
+  const recent = [];
+  let next;
+  for (let i = 0; i < 32; i++) {
+    const page = await getJson(`https://api.twitter.com/2/users/${user.data.id}/tweets?exclude=retweets,replies&max_results=100&start_time=${from}T00:00:00Z&${fields}${next ? `&pagination_token=${next}` : ''}`, h);
+    recent.push(...map(page));
+    next = page.meta?.next_token;
+    if (!next) break;
+  }
   const stale = known.filter(id => !recent.some(r => r.id === `x-${id}`)).slice(0, 100);
   const refreshed = stale.length ? map(await getJson(`https://api.twitter.com/2/tweets?ids=${stale.join(',')}&${fields}`, h)) : [];
   const out = [];

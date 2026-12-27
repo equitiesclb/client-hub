@@ -38,7 +38,7 @@ export async function collect(client, previous = null, only = null) {
   return report;
 }
 
-// Posts drop out of X's recent search after a week, so keep everything already on file.
+// A daily run only reads the last ten days from X, so keep everything already on file.
 function mergePosts(prev = [], next = []) {
   const map = new Map(prev.map(p => [p.id, p]));
   next.forEach(p => map.set(p.id, { ...map.get(p.id), ...p }));
