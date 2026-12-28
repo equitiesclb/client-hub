@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { fmtStamp, fmtDate, fmtInt } from '../lib/format.js';
+import { fmtStamp, fmtDate, fmtInt, fmtCompact } from '../lib/format.js';
 
 // A ruled section. No boxes: the heavy top rule and the heading do the separating.
 export function Panel({ title, sub, right, children, className = '' }) {
@@ -89,7 +89,21 @@ export function Video({ v }) {
         )}
       </div>
       <a href={v.url} target="_blank" rel="noreferrer" className="block text-[14.5px] font-semibold text-ink mt-2 leading-snug hover:underline">{v.title}</a>
-      <div className="text-[13px] text-muted num">{fmtDate(v.date)}, {fmtInt(v.views)} views</div>
+      <div className="text-[13px] text-muted num">YouTube, {fmtDate(v.date)}, {fmtInt(v.views)} views</div>
+    </div>
+  );
+}
+
+// A video that ran as a social post, shown beside the YouTube ones so a video's reach is not judged on YouTube alone.
+export function PostVideo({ p }) {
+  const text = (p.text || '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
+  return (
+    <div>
+      <a href={p.url || undefined} target="_blank" rel="noreferrer" className="block aspect-video bg-ink overflow-hidden">
+        {p.thumbnail && <img src={p.thumbnail} alt="" className="w-full h-full object-cover" />}
+      </a>
+      <a href={p.url || undefined} target="_blank" rel="noreferrer" className="block text-[14.5px] font-semibold text-ink mt-2 leading-snug hover:underline">{text.length > 90 ? `${text.slice(0, 88).trim()}…` : text}</a>
+      <div className="text-[13px] text-muted num">{p.platform}, {fmtDate(p.date)}, {fmtCompact(p.videoViews)} views</div>
     </div>
   );
 }

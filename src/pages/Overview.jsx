@@ -1,9 +1,10 @@
-import { Page, Panel, Figures, Stat, Lede, Empty, Updated, Video } from '../components/ui.jsx';
+import { Page, Panel, Figures, Stat, Lede, Empty, Updated, Video, PostVideo } from '../components/ui.jsx';
 import MarketChart from '../components/MarketChart.jsx';
 import { fmtInt, fmtCompact, fmtPrice, fmtPct, fmtDate, plural, count, cap } from '../lib/format.js';
 
 export default function Overview({ r, d, go }) {
   const c = r.client;
+  const watched = [...r.videos.map(v => ({ ...v, yt: true, n: v.views || 0 })), ...d.social.posts.filter(p => p.isVideo && p.videoViews).map(p => ({ ...p, n: p.videoViews }))].sort((a, b) => b.n - a.n).slice(0, 4);
   const s = d.stock;
   const top = [...d.content.dedicated, ...d.content.shared].sort((a, b) => (b.reads || 0) - (a.reads || 0) || b.date.localeCompare(a.date)).slice(0, 5);
   return (
@@ -62,10 +63,10 @@ export default function Overview({ r, d, go }) {
             </table>
           )}
         </Panel>
-        <Panel title="Videos">
-          {!r.videos.length ? <Empty title="None yet">Interviews and explainers appear here the morning after they go up.</Empty> : (
+        <Panel title="Most-watched videos" sub="Across X, Facebook, Instagram and YouTube">
+          {!watched.length ? <Empty title="None yet">Interviews and explainers appear here the morning after they go up.</Empty> : (
             <div className="grid sm:grid-cols-2 gap-5">
-              {r.videos.slice(-4).reverse().map(v => <Video key={v.id} v={v} />)}
+              {watched.map(v => (v.yt ? <Video key={v.id} v={v} /> : <PostVideo key={v.id} p={v} />))}
             </div>
           )}
         </Panel>
