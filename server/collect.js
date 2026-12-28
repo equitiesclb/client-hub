@@ -4,12 +4,13 @@ import { x, meta, audience, ads } from './collectors/social.js';
 import { xads } from './collectors/xads.js';
 import { sheetrows } from './collectors/sheetrows.js';
 import { wpviews } from './collectors/wpviews.js';
+import { linkedin } from './collectors/linkedin.js';
 import { traffic } from './collectors/ga4.js';
 
 // Order matters: later sources use the article list to match posts and page views.
 const SOURCES = [
   ['stock', stock], ['benchmarks', benchmarks], ['announcements', announcements], ['articles', articles],
-  ['videos', videos], ['sheetrows', sheetrows], ['sheet', sheet], ['traffic', traffic], ['wpviews', wpviews],
+  ['videos', videos], ['sheetrows', sheetrows], ['sheet', sheet], ['traffic', traffic], ['wpviews', wpviews], ['linkedin', linkedin],
   ['x', x], ['meta', meta], ['ads', ads], ['xads', xads], ['audience', audience], ['news', news],
 ];
 
@@ -69,7 +70,9 @@ export function present(client, report, stored = null) {
   });
 
   // LinkedIn has no approved API access yet, so its posts are entered in the client settings.
-  const manual = (client.manualPosts || []).map(p => ({ thumbnail: null, isVideo: false, views: null, videoViews: null, likes: null, reposts: null, replies: null, saves: null, match: { how: 'manual' }, ...p }));
+  // LinkedIn rows typed into the sheet replace the ones kept in the client settings.
+  const fromSheet = d.linkedin?.length ? d.linkedin : null;
+  const manual = [...(client.manualPosts || []).filter(p => !(fromSheet && p.platform === 'LinkedIn')), ...(fromSheet || [])].map(p => ({ thumbnail: null, isVideo: false, views: null, videoViews: null, likes: null, reposts: null, replies: null, saves: null, match: { how: 'manual' }, ...p }));
   // On X a video post carries one public view figure, and we report it as the video's views, as the earlier portals did.
   const big = (a, b) => (a === null || a === undefined ? b ?? null : b === null || b === undefined ? a : Math.max(a, b));
   // A promoted X post keeps one row. Its paid figures sit beside the public ones, and the larger of the two is shown.

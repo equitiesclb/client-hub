@@ -52,7 +52,7 @@ export function Empty({ title, children }) {
   return <p className="text-[14px] text-muted py-2 max-w-[60ch]"><span className="font-semibold text-ink">{title}{children ? '. ' : ''}</span>{children}</p>;
 }
 
-const LABELS = { ads: 'Promoted posts', xads: 'Promoted X posts', wpviews: 'Website views', sheetrows: 'Sheet rows', stock: 'Price and volume', benchmarks: 'Index comparison', announcements: 'ASX announcements', articles: 'Articles', videos: 'YouTube', sheet: 'Newsletter reads', traffic: 'Website traffic', x: 'X', meta: 'Facebook and Instagram', audience: 'Audience', news: 'Sector news' };
+const LABELS = { ads: 'Promoted posts', xads: 'Promoted X posts', wpviews: 'Website views', linkedin: 'LinkedIn', sheetrows: 'Sheet rows', stock: 'Price and volume', benchmarks: 'Index comparison', announcements: 'ASX announcements', articles: 'Articles', videos: 'YouTube', sheet: 'Newsletter reads', traffic: 'Website traffic', x: 'X', meta: 'Facebook and Instagram', audience: 'Audience', news: 'Sector news' };
 
 // Says when each number was last refreshed. A source that failed today keeps its older stamp.
 export function Updated({ sources, names }) {

@@ -4,7 +4,7 @@ import { env, canonicalUrl } from '../util.js';
 // Keeps the reads-and-sends sheet complete: every article we find gets a row, so the only typing left is the two numbers.
 const b64 = v => Buffer.from(v).toString('base64url');
 
-async function token(cred) {
+export async function token(cred) {
   const now = Math.floor(Date.now() / 1000);
   const head = b64(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const body = b64(JSON.stringify({ iss: cred.client_email, scope: 'https://www.googleapis.com/auth/spreadsheets', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 600 }));
