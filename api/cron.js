@@ -2,6 +2,7 @@ import { clientFor, loadClient, allClients } from '../clients/index.js';
 import { readReport, writeReport } from '../server/store.js';
 import { isAuthed } from '../server/auth.js';
 import { collect } from '../server/collect.js';
+import { tidyWraps } from '../server/collectors/sheetrows.js';
 
 // Runs on the schedule in vercel.json. Vercel sends CRON_SECRET as a bearer token.
 export default async function handler(req, res) {
@@ -13,6 +14,7 @@ export default async function handler(req, res) {
   // The daily schedule arrives with no client named: start one refresh per client, each in its own run, a few seconds apart.
   if (scheduled && !named) {
     const base = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+    try { await tidyWraps(allClients()[0]); } catch { /* the sheet is optional */ }
     const started = [];
     for (const c of allClients()) {
       started.push(fetch(`${base}/api/cron?client=${c.slug}`, { headers: { authorization: `Bearer ${secret}` } }).then(r => r.status, e => String(e.message)));

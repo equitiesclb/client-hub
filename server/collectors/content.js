@@ -1,4 +1,5 @@
 import { getJson, getText, aliasRegex, stripTags, decodeEntities, canonicalUrl, sydneyDateOf, num, env } from '../util.js';
+import { sheetReads } from './sheetrows.js';
 
 const SITE = 'https://equitiesclub.com';
 
@@ -111,6 +112,8 @@ export async function videos(c, ctx) {
 // Substack reads and email sends, typed into a Google Sheet published as CSV.
 // Columns: url, reads, sends (header row required, order does not matter).
 export async function sheet(c) {
+  // The tabbed sheet first. The published list is the fallback for a sheet that has not been split into tabs yet.
+  try { const rows = await sheetReads(c); if (rows) return rows; } catch (e) { if (!(env('SHEET_CSV_URL') || c.sheetCsvUrl)) throw e; }
   const url = env('SHEET_CSV_URL') || c.sheetCsvUrl;
   if (!url) throw new Error('No sheet connected yet');
   const csv = await getText(url);
