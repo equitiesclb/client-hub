@@ -34,7 +34,7 @@ export default function Social({ r, d }) {
               <thead>
                 <tr className="text-left text-[13px] text-muted border-b border-ink">
                   <th className="py-2 font-medium" colSpan={2}>Post</th>
-                  <th className={th}>Views</th><th className={th}>Video views</th><th className={th}>Likes</th><th className={th}>Shares</th><th className={th}>Comments</th>
+                  <th className={th}>Views</th><th className={th}>Video views</th><th className={th}>Likes</th><th className={th}>Shares</th>
                 </tr>
               </thead>
               <tbody>
@@ -54,7 +54,6 @@ export default function Social({ r, d }) {
                     <td className={td}>{fmtCompact(p.videoViews)}</td>
                     <td className={td}>{fmtCompact(p.likes)}</td>
                     <td className={td}>{fmtCompact(p.reposts)}</td>
-                    <td className={td}>{fmtCompact(p.replies)}</td>
                   </tr>
                 ))}
               </tbody>
