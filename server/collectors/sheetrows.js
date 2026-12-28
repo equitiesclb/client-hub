@@ -37,6 +37,8 @@ export async function sheetrows(c, ctx) {
   const col = name => head.findIndex(h => h.includes(name));
   const [ic, idt, it, iu] = [col('compan'), col('date'), col('article'), col('url')];
   if (iu < 0) throw new Error('Sheet needs a "url" column');
+  // The website's own view count is typed beside reads and sends; add its column the first time.
+  if (head.length && !head.some(h => h.includes('website'))) await call(`values/${String.fromCharCode(65 + head.length)}1?valueInputOption=RAW`, { method: 'PUT', body: JSON.stringify({ values: [['website views']] }) });
   const at = new Map(rows.slice(1).map((r, i) => [canonicalUrl(r[iu] || ''), { row: i + 2, cells: r }]));
 
   const letter = i => String.fromCharCode(65 + i);

@@ -63,7 +63,8 @@ export function present(client, report, stored = null) {
   const arts = (d.articles || []).filter(a => !exclude.has(a.id)).map(a => {
     const s = sheetRows.get(a.key);
     const substack = s?.reads ?? null;
-    const website = siteViews.get(a.key) ?? webViews.get(a.key) ?? null;
+    // A count typed into the sheet wins, then the website's own, then Google's.
+    const website = s?.websiteViews ?? siteViews.get(a.key) ?? webViews.get(a.key) ?? null;
     return { ...a, substackReads: substack, websiteViews: website, reads: substack === null && website === null ? null : (substack || 0) + (website || 0), sends: s?.sends ?? null };
   });
 

@@ -122,7 +122,8 @@ export async function sheet(c) {
   const head = rows.shift().map(h => h.toLowerCase());
   const col = name => head.findIndex(h => h.includes(name));
   const [iu, ir, is, id] = [col('url'), col('read'), col('sen'), col('updated')];
+  const iw = col('website');
   if (iu < 0 || ir < 0) throw new Error('Sheet needs "url" and "reads" columns');
   const clean = v => num(String(v ?? '').replace(/[, ]/g, ''));
-  return rows.filter(r => r[iu]).map(r => ({ key: canonicalUrl(r[iu]), reads: clean(r[ir]), sends: is >= 0 ? clean(r[is]) : null, updated: id >= 0 ? r[id] : null }));
+  return rows.filter(r => r[iu]).map(r => ({ key: canonicalUrl(r[iu]), reads: clean(r[ir]), sends: is >= 0 ? clean(r[is]) : null, websiteViews: iw >= 0 ? clean(r[iw]) : null, updated: id >= 0 ? r[id] : null }));
 }
