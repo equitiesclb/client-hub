@@ -3,12 +3,13 @@ import { articles, videos, sheet } from './collectors/content.js';
 import { x, meta, audience, ads } from './collectors/social.js';
 import { xads } from './collectors/xads.js';
 import { sheetrows } from './collectors/sheetrows.js';
+import { wpviews } from './collectors/wpviews.js';
 import { traffic } from './collectors/ga4.js';
 
 // Order matters: later sources use the article list to match posts and page views.
 const SOURCES = [
   ['stock', stock], ['benchmarks', benchmarks], ['announcements', announcements], ['articles', articles],
-  ['videos', videos], ['sheetrows', sheetrows], ['sheet', sheet], ['traffic', traffic],
+  ['videos', videos], ['sheetrows', sheetrows], ['sheet', sheet], ['traffic', traffic], ['wpviews', wpviews],
   ['x', x], ['meta', meta], ['ads', ads], ['xads', xads], ['audience', audience], ['news', news],
 ];
 
@@ -56,11 +57,13 @@ export function present(client, report, stored = null) {
   (stored?.include || []).forEach(id => exclude.delete(id));
   const sheetRows = new Map((d.sheet || []).map(r => [r.key, r]));
   const webViews = new Map((d.traffic?.pages || []).map(p => [p.key, p.views]));
+  // The website's own count wins where we have it; Google's is the stand-in until then.
+  const siteViews = new Map((d.wpviews || []).map(p => [p.key, p.views]));
 
   const arts = (d.articles || []).filter(a => !exclude.has(a.id)).map(a => {
     const s = sheetRows.get(a.key);
     const substack = s?.reads ?? null;
-    const website = webViews.get(a.key) ?? null;
+    const website = siteViews.get(a.key) ?? webViews.get(a.key) ?? null;
     return { ...a, substackReads: substack, websiteViews: website, reads: substack === null && website === null ? null : (substack || 0) + (website || 0), sends: s?.sends ?? null };
   });
 
