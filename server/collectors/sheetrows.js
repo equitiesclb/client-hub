@@ -73,6 +73,15 @@ export async function sheetrows(c, ctx) {
   if (!have.includes(WRAPS) && await g.addTab(WRAPS)) await g.put(WRAPS, [WRAPS_HEAD, ...legacy.filter(l => l.wrap).map(l => [l.companies.join(', '), ...l.cells])]);
   if (!have.includes(tab) && await g.addTab(tab)) await g.put(tab, [CLIENT_HEAD, ...legacy.filter(l => !l.wrap && l.companies.includes(tab.toUpperCase())).map(l => l.cells)]);
 
+  // Once the tabs exist the first list is no longer read. Its name says so, so nobody types numbers into it.
+  if (legacyTab && !/^old list/i.test(legacyTab) && have.includes(WRAPS) && have.includes(tab)) {
+    try {
+      const meta = await g.call('?fields=sheets.properties(sheetId,title)');
+      const sid = (meta.sheets || []).find(x => x.properties.title === legacyTab)?.properties.sheetId;
+      if (sid != null) await g.call(':batchUpdate', { method: 'POST', body: JSON.stringify({ requests: [{ updateSheetProperties: { properties: { sheetId: sid, title: 'Old list (not used)' }, fields: 'title' } }] }) });
+    } catch { /* cosmetic */ }
+  }
+
   // This client's own articles.
   const own = await g.values(tab);
   const ownHead = (own[0] || []).map(h => String(h).toLowerCase());
