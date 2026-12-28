@@ -2,12 +2,13 @@ import { stock, benchmarks, announcements, news } from './collectors/market.js';
 import { articles, videos, sheet } from './collectors/content.js';
 import { x, meta, audience, ads } from './collectors/social.js';
 import { xads } from './collectors/xads.js';
+import { sheetrows } from './collectors/sheetrows.js';
 import { traffic } from './collectors/ga4.js';
 
 // Order matters: later sources use the article list to match posts and page views.
 const SOURCES = [
   ['stock', stock], ['benchmarks', benchmarks], ['announcements', announcements], ['articles', articles],
-  ['videos', videos], ['sheet', sheet], ['traffic', traffic],
+  ['videos', videos], ['sheetrows', sheetrows], ['sheet', sheet], ['traffic', traffic],
   ['x', x], ['meta', meta], ['ads', ads], ['xads', xads], ['audience', audience], ['news', news],
 ];
 
