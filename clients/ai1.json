@@ -1,5 +1,9 @@
 {
   "slug": "ai1",
+  "hosts": [
+    "adisyn-ec.vercel.app",
+    "ec-adisyn.vercel.app"
+  ],
   "name": "Adisyn",
   "legalName": "Adisyn Limited",
   "ticker": "AI1",

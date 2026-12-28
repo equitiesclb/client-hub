@@ -10,6 +10,19 @@ export function loadClient(slug = process.env.CLIENT || 'ctn') {
   return c;
 }
 
+export const allClients = () => Object.values(CLIENTS);
+
+// One deployment serves every client. The web address picks the client: ai1.equitiesclub.com is Adisyn,
+// ctn.equitiesclub.com is Catalina. Any other address (the Vercel test address) uses the CLIENT setting.
+export function clientForHost(host) {
+  const h = String(host || '').toLowerCase().split(':')[0];
+  const first = h.split('.')[0];
+  const hit = Object.values(CLIENTS).find(c => c.slug === first || (c.hosts || []).includes(h));
+  return hit || loadClient();
+}
+
+export const clientFor = req => clientForHost(req?.headers?.['x-forwarded-host'] || req?.headers?.host);
+
 // The slice of client settings that is safe to ship to the browser before login.
 export function publicClient(c) {
   return { slug: c.slug, name: c.name, ticker: c.ticker, logo: c.logo, brand: c.brand, username: c.username };

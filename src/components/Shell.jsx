@@ -1,6 +1,6 @@
 import { ClientMark } from './Login.jsx';
 
-const c = __CLIENT__;
+const c = globalThis.__EC_CLIENT__ || __CLIENT__;
 
 export const PAGES = [
   { id: 'overview', label: 'Overview', sub: `What we have published on ${c.name} and what it reached` },

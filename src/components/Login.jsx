@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const c = __CLIENT__;
+const c = globalThis.__EC_CLIENT__ || __CLIENT__;
 
 export default function Login({ onDone }) {
   const [username, setUsername] = useState('');
