@@ -44,8 +44,7 @@ export default function MarketChart({ r, d }) {
   const days = r.stock?.days || [];
   const data = useMemo(() => {
     const byDate = new Map();
-    // Weekly wraps stay in the list under the chart. Marking all of them here buries the line.
-    for (const m of d.markers.filter(k => !k.shared)) {
+    for (const m of d.markers) {
       // Weekend activity lands on the next session so nothing falls off the chart.
       const target = days.find(x => x.date >= m.date);
       if (target) byDate.set(target.date, [...(byDate.get(target.date) || []), m]);
@@ -53,7 +52,7 @@ export default function MarketChart({ r, d }) {
     return days.map(x => ({ ...x, marks: byDate.get(x.date) || null }));
   }, [days, d.markers]);
 
-  const used = [...new Set(d.markers.filter(k => !k.shared).map(m => m.type))];
+  const used = [...new Set(d.markers.map(m => m.type))];
   const vMax = Math.max(1, ...days.map(x => x.volume || 0));
   // A round top for the volume scale, about twice the busiest day so the bars stay under the price line.
   const vUnit = 10 ** Math.floor(Math.log10(vMax * 2));
