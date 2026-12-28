@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { ResponsiveContainer, ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine } from 'recharts';
+import { ResponsiveContainer, ComposedChart, BarChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, Cell } from 'recharts';
 import { fmtCompact, fmtPrice, fmtDay, fmtDate } from '../lib/format.js';
 import { Panel, Empty } from './ui.jsx';
 
-// Ink, amber and a hollow ring, so the three kinds differ by shape as well as colour and sit clear of the pale volume bars.
+// Green and blue plus a hollow ring, so the three kinds differ by shape as well as colour and stay clear of the client's own colour in the bars.
 export const MARKS = {
-  article: { color: '#041B15', label: 'Article' },
-  video: { color: '#D9822B', label: 'Video' },
+  article: { color: '#1E7A2E', label: 'Article' },
+  video: { color: '#1F6FB5', label: 'Video' },
   announcement: { color: '#041B15', label: 'Price-sensitive announcement', hollow: true },
 };
 export const MarkDot = ({ type }) => <span className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0" style={MARKS[type].hollow ? { border: `2px solid ${MARKS[type].color}`, background: '#fff' } : { background: MARKS[type].color }} />;
@@ -44,8 +44,7 @@ export default function MarketChart({ r, d }) {
   const days = r.stock?.days || [];
   const data = useMemo(() => {
     const byDate = new Map();
-    // Weekly wraps stay in the list under the chart. Marking all of them here buries the line.
-    for (const m of d.markers.filter(k => !k.shared)) {
+    for (const m of d.markers) {
       // Weekend activity lands on the next session so nothing falls off the chart.
       const target = days.find(x => x.date >= m.date);
       if (target) byDate.set(target.date, [...(byDate.get(target.date) || []), m]);
@@ -53,8 +52,7 @@ export default function MarketChart({ r, d }) {
     return days.map(x => ({ ...x, marks: byDate.get(x.date) || null }));
   }, [days, d.markers]);
 
-  const used = [...new Set(d.markers.filter(k => !k.shared).map(m => m.type))];
-  const vMax = Math.max(1, ...days.map(x => x.volume || 0));
+  const used = [...new Set(d.markers.map(m => m.type))];
   const launchOn = days.find(x => x.date >= c.launchDate)?.date;
   const tick = Math.max(1, Math.round(data.length / 9));
   // Price axis in clean half-cent (or wider) steps that always includes the entry price.
@@ -66,29 +64,42 @@ export default function MarketChart({ r, d }) {
   const yTicks = Array.from({ length: Math.round((yMax - yMin) / step) + 1 }, (_, i) => Number((yMin + i * step).toFixed(4)));
 
   return (
-    <Panel title={`${c.ticker} share price and volume`} sub={`Daily share price and trading volume${d.markers.length ? ', with Equities Club activity marked' : ''}. ${days.length ? `Prices to ${fmtDate(days[days.length - 1].date)}.` : ''}`}>
+    <Panel title={`${c.ticker} share price and volume`} sub={`Daily close and shares traded${d.markers.length ? ', with Equities Club coverage marked' : ''}. ${days.length ? `Prices to ${fmtDate(days[days.length - 1].date)}.` : ''}`}>
       {!data.length ? <Empty title="Price data is not available right now">The chart returns as soon as the market data feed responds.</Empty> : (
         <>
-          <div className="h-[400px]">
+          <div className="text-[13px] font-semibold text-ink mb-1">Share price</div>
+          <div className="h-[250px]">
             <ResponsiveContainer>
-              <ComposedChart data={data} margin={{ top: 12, right: 0, bottom: 0, left: 0 }} barCategoryGap={1}>
+              <ComposedChart data={data} syncId="mkt" margin={{ top: 8, right: 64, bottom: 0, left: 0 }}>
+                <CartesianGrid stroke={GRID} vertical={false} />
+                <XAxis dataKey="date" hide />
+                <YAxis width={48} tick={AXIS} tickLine={false} axisLine={false} tickFormatter={fmtPrice} domain={[yMin, yMax]} ticks={yTicks} />
+                <Tooltip content={<Tip />} cursor={{ stroke: '#88928D', strokeWidth: 1 }} />
+                <ReferenceLine y={c.entryPrice} stroke="#88928D" strokeDasharray="0" label={{ value: `Entry ${fmtPrice(c.entryPrice)}`, position: 'right', fontSize: 12, fill: '#55615C' }} />
+                {launchOn && <ReferenceLine x={launchOn} stroke="var(--accent)" strokeWidth={2} label={{ value: 'Launch', position: 'insideTopLeft', fontSize: 12, fontWeight: 700, fill: '#041B15' }} />}
+                <Line type="linear" dataKey="close" stroke="var(--ink)" strokeWidth={2} dot={<Dot />} activeDot={{ r: 4, fill: 'var(--ink)', stroke: '#fff', strokeWidth: 2 }} isAnimationActive={false} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="text-[13px] font-semibold text-ink mt-5 mb-1">Shares traded per day</div>
+          <div className="h-[120px]">
+            <ResponsiveContainer>
+              <BarChart data={data} syncId="mkt" margin={{ top: 4, right: 64, bottom: 0, left: 0 }} barCategoryGap={2}>
                 <CartesianGrid stroke={GRID} vertical={false} />
                 <XAxis dataKey="date" tick={AXIS} tickLine={false} axisLine={{ stroke: GRID }} tickFormatter={fmtDay} interval={tick} />
-                {/* Volume is drawn low and pale behind the price, on its own scale at the left, as on the earlier portals. */}
-                <YAxis yAxisId="v" width={48} tick={{ ...AXIS, fill: '#88928D' }} tickLine={false} axisLine={false} tickFormatter={fmtCompact} domain={[0, vMax * 2.1]} tickCount={5} />
-                <YAxis yAxisId="p" orientation="right" width={52} tick={AXIS} tickLine={false} axisLine={false} tickFormatter={fmtPrice} domain={[yMin, yMax]} ticks={yTicks} />
-                <Tooltip content={<Tip />} cursor={{ stroke: '#88928D', strokeWidth: 1 }} />
-                <Bar yAxisId="v" dataKey="volume" maxBarSize={14} radius={[2, 2, 0, 0]} fill="var(--accent)" fillOpacity={0.3} isAnimationActive={false} />
-                <ReferenceLine yAxisId="p" y={c.entryPrice} stroke="#88928D" strokeDasharray="3 3" label={{ value: `Entry ${fmtPrice(c.entryPrice)}`, position: 'insideBottomRight', fontSize: 12, fill: '#55615C' }} />
-                {launchOn && <ReferenceLine yAxisId="p" x={launchOn} stroke="#041B15" strokeDasharray="3 3" label={{ value: 'Launch', position: 'insideTopLeft', fontSize: 12, fontWeight: 700, fill: '#041B15' }} />}
-                <Line yAxisId="p" type="monotone" dataKey="close" stroke="var(--ink)" strokeWidth={2} dot={<Dot />} activeDot={{ r: 4, fill: 'var(--ink)', stroke: '#fff', strokeWidth: 2 }} isAnimationActive={false} />
-              </ComposedChart>
+                <YAxis width={48} tick={AXIS} tickLine={false} axisLine={false} tickFormatter={fmtCompact} tickCount={3} />
+                <Tooltip content={() => null} cursor={{ fill: '#F3F5F3' }} />
+                
+                <Bar dataKey="volume" maxBarSize={24} radius={[2, 2, 0, 0]} isAnimationActive={false}>
+                  {data.map(x => <Cell key={x.date} fill={x.date >= c.launchDate ? 'var(--accent)' : '#C3CAC6'} />)}
+                </Bar>
+              </BarChart>
             </ResponsiveContainer>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-4 text-[13px] text-muted">
             {used.map(t => <span key={t} className="inline-flex items-center gap-1.5"><MarkDot type={t} />{MARKS[t].label}</span>)}
-            <span className="inline-flex items-center gap-1.5"><span className="w-4 h-0.5 bg-ink" />Share price</span>
-            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-accent opacity-30" />Shares traded</span>
+            {d.launched && <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-accent" />Volume since launch</span>}
+            {d.launched && <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5" style={{ background: '#C3CAC6' }} />Volume before launch</span>}
           </div>
         </>
       )}
