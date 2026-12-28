@@ -1,13 +1,14 @@
 import { stock, benchmarks, announcements, news } from './collectors/market.js';
 import { articles, videos, sheet } from './collectors/content.js';
 import { x, meta, audience, ads } from './collectors/social.js';
+import { xads } from './collectors/xads.js';
 import { traffic } from './collectors/ga4.js';
 
 // Order matters: later sources use the article list to match posts and page views.
 const SOURCES = [
   ['stock', stock], ['benchmarks', benchmarks], ['announcements', announcements], ['articles', articles],
   ['videos', videos], ['sheet', sheet], ['traffic', traffic],
-  ['x', x], ['meta', meta], ['ads', ads], ['audience', audience], ['news', news],
+  ['x', x], ['meta', meta], ['ads', ads], ['xads', xads], ['audience', audience], ['news', news],
 ];
 
 const NOT_CONNECTED = /not set|not connected|No sheet connected/i;
@@ -65,9 +66,17 @@ export function present(client, report, stored = null) {
   // LinkedIn has no approved API access yet, so its posts are entered in the client settings.
   const manual = (client.manualPosts || []).map(p => ({ thumbnail: null, isVideo: false, views: null, videoViews: null, likes: null, reposts: null, replies: null, saves: null, match: { how: 'manual' }, ...p }));
   // On X a video post carries one public view figure, and we report it as the video's views, as the earlier portals did.
-  const xPosts = (d.x || []).map(p => (p.isVideo && p.views ? { ...p, videoViewsReported: p.videoViews, videoViews: p.views } : p));
-  // Paid and free delivery of the same Meta post become one row. Meta's free figures already include paid views, so take the larger, never the sum.
   const big = (a, b) => (a === null || a === undefined ? b ?? null : b === null || b === undefined ? a : Math.max(a, b));
+  // A promoted X post keeps one row. Its paid figures sit beside the public ones, and the larger of the two is shown.
+  const xPaid = new Map((d.xads || []).map(a => [a.id, a]));
+  const xPosts = (d.x || []).map(p => {
+    const q = p.isVideo && p.views ? { ...p, videoViewsReported: p.videoViews, videoViews: p.views } : p;
+    const a = xPaid.get(`xad-${p.id.replace(/^x-/, '')}`);
+    if (!a) return q;
+    xPaid.delete(a.id);
+    return { ...q, paid: true, publicViews: q.views, paidViews: a.views, views: big(q.views, a.views), videoViews: big(q.videoViews, a.videoViews), clicks: a.clicks, engagements: big((q.likes || 0) + (q.replies || 0) + (q.reposts || 0) + (q.saves || 0), a.engagements) };
+  });
+  // Paid and free delivery of the same Meta post become one row. Meta's free figures already include paid views, so take the larger, never the sum.
   const paid = new Map((d.ads || []).map(a => [a.id, a]));
   const metaPosts = (d.meta || []).map(p => {
     const a = paid.get(`ad-${p.id.replace(/^fb-/, '')}-${p.platform}`);
@@ -75,7 +84,7 @@ export function present(client, report, stored = null) {
     paid.delete(a.id);
     return { ...p, paid: true, views: big(p.views, a.views), videoViews: big(p.videoViews, a.videoViews), reach: big(p.reach, a.reach), clicks: a.clicks, engagements: big((p.likes || 0) + (p.replies || 0) + (p.reposts || 0) + (p.saves || 0), a.engagements) };
   });
-  const every = [...xPosts, ...metaPosts, ...paid.values(), ...manual];
+  const every = [...xPosts, ...xPaid.values(), ...metaPosts, ...paid.values(), ...manual];
   const brief = p => ({ id: p.id, platform: p.platform, date: p.date, text: p.text, url: p.url });
   const posts = every.filter(p => !exclude.has(p.id));
   const hidden = every.filter(p => exclude.has(p.id)).map(brief);

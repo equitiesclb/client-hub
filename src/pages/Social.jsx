@@ -62,7 +62,7 @@ export default function Social({ r, d }) {
           </div>
         )}
       </Panel>
-      <Updated sources={r.sources} names={['x', 'meta', 'ads', 'videos']} />
+      <Updated sources={r.sources} names={['x', 'meta', 'ads', 'xads', 'videos']} />
     </Page>
   );
 }
