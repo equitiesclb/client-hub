@@ -30,7 +30,7 @@ export default function Stock({ r, d }) {
       </div>
       <MarketChart r={r} d={d} />
       {r.team && <CompareChart r={r} d={d} />}
-      <Panel title="What happened when" sub="Everything marked on the chart, newest first">
+      <Panel title="What happened when" sub="Our coverage and price-sensitive announcements, newest first">
         {!log.length ? <Empty title="Nothing marked yet">Our coverage and any price-sensitive announcements are logged here as they happen.</Empty> : (
           <table className="w-full text-[14.5px]">
             <tbody>
