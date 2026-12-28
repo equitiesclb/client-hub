@@ -97,7 +97,7 @@ export default function Content({ r, d }) {
             <thead>
               <tr className="text-left text-[13px] text-muted border-b border-ink">
                 <th className="py-2 pr-4 font-medium">Published</th><th className="py-2 pr-4 font-medium">Article</th>
-                <th className="py-2 pr-4 font-medium text-right max-sm:hidden">Emailed to</th><th className="py-2 font-medium text-right">Reads</th>
+                <th className="py-2 font-medium text-right">Reads</th>
               </tr>
             </thead>
             <tbody>
@@ -105,7 +105,6 @@ export default function Content({ r, d }) {
                 <tr key={a.id} className="border-b border-line last:border-0 align-baseline">
                   <td className="py-3 pr-4 text-muted num whitespace-nowrap">{fmtDate(a.date)}</td>
                   <td className="py-3 pr-4"><a href={a.url} target="_blank" rel="noreferrer" className="font-semibold text-ink hover:underline">{a.title}</a>{a.kind === 'shared' && <span className="text-muted"> (weekly wrap)</span>}</td>
-                  <td className="py-3 pr-4 text-right num max-sm:hidden">{fmtInt(a.sends)}</td>
                   <td className="py-3 text-right num font-bold">{fmtInt(a.reads)}</td>
                 </tr>
               ))}
