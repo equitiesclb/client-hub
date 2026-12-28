@@ -55,9 +55,6 @@ export default function MarketChart({ r, d }) {
 
   const used = [...new Set(d.markers.filter(k => !k.shared).map(m => m.type))];
   const vMax = Math.max(1, ...days.map(x => x.volume || 0));
-  // A round top for the volume scale, about twice the busiest day so the bars stay under the price line.
-  const vUnit = 10 ** Math.floor(Math.log10(vMax * 2));
-  const vTop = Math.ceil((vMax * 2) / (vUnit * 0.4)) * vUnit * 0.4;
   const launchOn = days.find(x => x.date >= c.launchDate)?.date;
   const tick = Math.max(1, Math.round(data.length / 9));
   // Price axis in clean half-cent (or wider) steps that always includes the entry price.
@@ -78,11 +75,11 @@ export default function MarketChart({ r, d }) {
                 <CartesianGrid stroke={GRID} vertical={false} />
                 <XAxis dataKey="date" tick={AXIS} tickLine={false} axisLine={{ stroke: GRID }} tickFormatter={fmtDay} interval={tick} />
                 {/* Volume is drawn low and pale behind the price, on its own scale at the left, as on the earlier portals. */}
-                <YAxis yAxisId="v" width={48} tick={{ ...AXIS, fill: '#88928D' }} tickLine={false} axisLine={false} tickFormatter={fmtCompact} domain={[0, vTop]} ticks={[0, vTop / 4, vTop / 2, (vTop * 3) / 4, vTop]} />
+                <YAxis yAxisId="v" width={48} tick={{ ...AXIS, fill: '#88928D' }} tickLine={false} axisLine={false} tickFormatter={fmtCompact} domain={[0, vMax * 2.1]} tickCount={5} />
                 <YAxis yAxisId="p" orientation="right" width={52} tick={AXIS} tickLine={false} axisLine={false} tickFormatter={fmtPrice} domain={[yMin, yMax]} ticks={yTicks} />
                 <Tooltip content={<Tip />} cursor={{ stroke: '#88928D', strokeWidth: 1 }} />
                 <Bar yAxisId="v" dataKey="volume" maxBarSize={14} radius={[2, 2, 0, 0]} fill="var(--accent)" fillOpacity={0.3} isAnimationActive={false} />
-                <ReferenceLine yAxisId="p" y={c.entryPrice} stroke="#88928D" strokeDasharray="3 3" label={{ value: `Entry ${fmtPrice(c.entryPrice)}`, position: 'insideBottomLeft', fontSize: 12, fill: '#55615C' }} />
+                <ReferenceLine yAxisId="p" y={c.entryPrice} stroke="#88928D" strokeDasharray="3 3" label={{ value: `Entry ${fmtPrice(c.entryPrice)}`, position: 'insideBottomRight', fontSize: 12, fill: '#55615C' }} />
                 {launchOn && <ReferenceLine yAxisId="p" x={launchOn} stroke="#041B15" strokeDasharray="3 3" label={{ value: 'Launch', position: 'insideTopLeft', fontSize: 12, fontWeight: 700, fill: '#041B15' }} />}
                 <Line yAxisId="p" type="monotone" dataKey="close" stroke="var(--ink)" strokeWidth={2} dot={<Dot />} activeDot={{ r: 4, fill: 'var(--ink)', stroke: '#fff', strokeWidth: 2 }} isAnimationActive={false} />
               </ComposedChart>
