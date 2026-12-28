@@ -23,7 +23,7 @@ export default function Social({ r, d }) {
         </div>
       )}
       <Figures>
-        <Stat label="Impressions" value={fmtCompact(total(rows, p => p.views))} note="Times a post appeared on a screen" />
+        <Stat label="Impressions" value={fmtCompact(total(rows, p => p.views))} note="Across X, Facebook, Instagram and LinkedIn" />
         <Stat label="Video views" value={fmtCompact(total(rows, p => p.videoViews))} note="Across X, Facebook, Instagram, LinkedIn and YouTube" />
         <Stat label="Engagements" value={fmtCompact(total(rows, engagement))} note="Likes, comments, shares, saves and clicks" />
       </Figures>

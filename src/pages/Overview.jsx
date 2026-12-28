@@ -26,7 +26,7 @@ export default function Overview({ r, d, go }) {
 
       <Figures>
         <Stat label="Article reads" value={fmtInt(d.content.reads)} note="Newsletter and website" />
-        <Stat label="Impressions" value={fmtCompact(d.social.views)} note="Times a post appeared on a screen" />
+        <Stat label="Impressions" value={fmtCompact(d.social.views)} note="Across X, Facebook, Instagram and LinkedIn" />
         <Stat label="Video views" value={fmtCompact(d.social.videoPlays)} note="Across X, Facebook, Instagram, LinkedIn and YouTube" />
         <Stat label="Engagements" value={fmtCompact(d.social.engagements)} note="Likes, comments, shares, saves and clicks" />
       </Figures>
