@@ -4,7 +4,7 @@ import { fmtInt, fmtCompact, fmtPrice, fmtPct, fmtDate, plural, count, cap } fro
 
 export default function Overview({ r, d, go }) {
   const c = r.client;
-  const watched = [...r.videos.map(v => ({ ...v, yt: true, n: v.views || 0 })), ...d.social.posts.filter(p => p.isVideo && p.videoViews).map(p => ({ ...p, n: p.videoViews }))].sort((a, b) => b.n - a.n).slice(0, 4);
+  const watched = [...r.videos.map(v => ({ ...v, yt: true, n: v.views || 0 })), ...d.social.posts.filter(p => p.isVideo && p.videoViews && p.thumbnail).map(p => ({ ...p, n: p.videoViews }))].sort((a, b) => b.n - a.n).slice(0, 4);
   const s = d.stock;
   const top = [...d.content.dedicated, ...d.content.shared].sort((a, b) => (b.reads || 0) - (a.reads || 0) || b.date.localeCompare(a.date)).slice(0, 5);
   return (
