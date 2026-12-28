@@ -1,0 +1,108 @@
+{
+  "slug": "fun",
+  "hosts": [
+    "fun-ec.vercel.app"
+  ],
+  "name": "Fortuna Metals",
+  "legalName": "Fortuna Metals Limited",
+  "ticker": "FUN",
+  "yahooTicker": "FUN.AX",
+  "sector": "Rutile, rare earths and zircon",
+  "project": "Mkanda and Kampini Project, Malawi",
+  "launchDate": "2025-09-11",
+  "chartFrom": "2025-08-11",
+  "entryPrice": 0.04,
+  "benchmarks": [
+    {
+      "symbol": "^AXMJ",
+      "label": "ASX materials index"
+    },
+    {
+      "symbol": "^AORD",
+      "label": "All Ordinaries"
+    }
+  ],
+  "username": "FUN",
+  "aliases": [
+    "Fortuna Metals",
+    "Fortuna",
+    "ASX: FUN",
+    "ASX:FUN",
+    "$FUN"
+  ],
+  "strongAliases": [
+    "Fortuna Metals",
+    "ASX: FUN",
+    "ASX:FUN",
+    "$FUN"
+  ],
+  "investmentPage": "https://equitiesclub.com/investments/fortuna-metals-fun/",
+  "logo": "https://equitiesclub.com/wp-content/uploads/2025/11/logo-fortuna.svg",
+  "brand": {
+    "ink": "#041B15",
+    "accent": "#1878A8",
+    "deep": "#0F4F70",
+    "positive": "#1E7A2E",
+    "negative": "#B42318"
+  },
+  "team": [
+    {
+      "name": "Michael Bond",
+      "email": "michael@equitiesclub.com",
+      "phone": "+61 411 739 780"
+    },
+    {
+      "name": "Mark Conway",
+      "email": "mark@equitiesclub.com",
+      "phone": "+61 417 719 922"
+    }
+  ],
+  "x": {
+    "handle": "equitiesclub"
+  },
+  "meta": {
+    "pageNameMatch": "equities club",
+    "campaignAliases": [
+      "fortuna",
+      "fun"
+    ]
+  },
+  "news": {
+    "label": "Rutile, titanium and Malawi mining news",
+    "queries": [
+      "natural rutile titanium",
+      "Malawi mining",
+      "Sovereign Metals Kasiya",
+      "mineral sands zircon",
+      "heavy rare earths Africa"
+    ],
+    "relevantTerms": [
+      "rutile",
+      "titanium",
+      "malawi",
+      "zircon",
+      "mineral sands",
+      "rare earth",
+      "kasiya"
+    ],
+    "excludeTerms": [
+      "fortuna metals",
+      "asx:fun"
+    ]
+  },
+  "sheetId": "1ROLh-v6TCix-y-_enel5RgsnR36gntfRm1_PTCmUTd0",
+  "sheetCsvUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vT5jIWaYdaswh6Do-Qdd7uP16xr14wtCzCpo_jnLzBfNyZMTdmZa5apAbtYL-6LcRgy7rfgp_OemEB1/pub?output=csv",
+  "manualPosts": [],
+  "overrides": {
+    "include": [],
+    "exclude": []
+  },
+  "commentary": {},
+  "disclosure": "",
+  "subscribers": 31216,
+  "highlights": [],
+  "showcase": [],
+  "skip": [
+    "x"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "slug": "mrd",
+  "hosts": [
+    "mrd-ec.vercel.app"
+  ],
+  "name": "Mount Ridley Mines",
+  "legalName": "Mount Ridley Mines Limited",
+  "ticker": "MRD",
+  "yahooTicker": "MRD.AX",
+  "sector": "Rare earths, scandium and gallium",
+  "project": "Grass Patch Complex, WA",
+  "launchDate": "2026-03-24",
+  "chartFrom": "2026-02-21",
+  "entryPrice": 0.024,
+  "benchmarks": [
+    {
+      "symbol": "^AXMJ",
+      "label": "ASX materials index"
+    },
+    {
+      "symbol": "^AORD",
+      "label": "All Ordinaries"
+    }
+  ],
+  "username": "MRD",
+  "aliases": [
+    "Mount Ridley Mines",
+    "Mount Ridley",
+    "Mt Ridley",
+    "MRD"
+  ],
+  "strongAliases": [
+    "Mount Ridley",
+    "ASX: MRD",
+    "ASX:MRD",
+    "$MRD"
+  ],
+  "investmentPage": "https://equitiesclub.com/investments/mount-ridley-mines-mrd/",
+  "logo": "https://equitiesclub.com/wp-content/uploads/2026/03/Mount-Ridley-Mines-Logo-copy.png",
+  "brand": {
+    "ink": "#041B15",
+    "accent": "#2E8B57",
+    "deep": "#184828",
+    "positive": "#1E7A2E",
+    "negative": "#B42318"
+  },
+  "team": [
+    {
+      "name": "Michael Bond",
+      "email": "michael@equitiesclub.com",
+      "phone": "+61 411 739 780"
+    },
+    {
+      "name": "Mark Conway",
+      "email": "mark@equitiesclub.com",
+      "phone": "+61 417 719 922"
+    }
+  ],
+  "x": {
+    "handle": "equitiesclub"
+  },
+  "meta": {
+    "pageNameMatch": "equities club",
+    "campaignAliases": [
+      "mount ridley",
+      "mrd"
+    ]
+  },
+  "news": {
+    "label": "Rare earths, scandium and gallium news",
+    "queries": [
+      "rare earths China export controls",
+      "scandium supply",
+      "gallium export ban",
+      "heavy rare earths dysprosium",
+      "WA rare earths project"
+    ],
+    "relevantTerms": [
+      "rare earth",
+      "scandium",
+      "gallium",
+      "dysprosium",
+      "terbium",
+      "critical mineral",
+      "esperance"
+    ],
+    "excludeTerms": [
+      "mount ridley",
+      "asx:mrd"
+    ]
+  },
+  "sheetId": "1ROLh-v6TCix-y-_enel5RgsnR36gntfRm1_PTCmUTd0",
+  "sheetCsvUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vT5jIWaYdaswh6Do-Qdd7uP16xr14wtCzCpo_jnLzBfNyZMTdmZa5apAbtYL-6LcRgy7rfgp_OemEB1/pub?output=csv",
+  "manualPosts": [],
+  "overrides": {
+    "include": [],
+    "exclude": []
+  },
+  "commentary": {},
+  "disclosure": "",
+  "subscribers": 31216,
+  "highlights": [],
+  "showcase": [],
+  "skip": [
+    "x"
+  ]
+}

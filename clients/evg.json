@@ -1,0 +1,105 @@
+{
+  "slug": "evg",
+  "hosts": [
+    "evg-ec.vercel.app"
+  ],
+  "name": "Evion Group",
+  "legalName": "Evion Group NL",
+  "ticker": "EVG",
+  "yahooTicker": "EVG.AX",
+  "sector": "Graphite and fluorspar",
+  "project": "",
+  "launchDate": "2026-05-12",
+  "chartFrom": "2026-04-11",
+  "entryPrice": 0.03,
+  "benchmarks": [
+    {
+      "symbol": "^AXMJ",
+      "label": "ASX materials index"
+    },
+    {
+      "symbol": "^AORD",
+      "label": "All Ordinaries"
+    }
+  ],
+  "username": "EVG",
+  "aliases": [
+    "Evion Group",
+    "Evion",
+    "EVG"
+  ],
+  "strongAliases": [
+    "Evion",
+    "ASX: EVG",
+    "ASX:EVG",
+    "$EVG"
+  ],
+  "investmentPage": "https://equitiesclub.com/investments/evion-group-nl-evg/",
+  "logo": "https://equitiesclub.com/wp-content/uploads/2026/05/evion-logo.svg",
+  "brand": {
+    "ink": "#041B15",
+    "accent": "#9A8650",
+    "deep": "#5E5230",
+    "positive": "#1E7A2E",
+    "negative": "#B42318"
+  },
+  "team": [
+    {
+      "name": "Michael Bond",
+      "email": "michael@equitiesclub.com",
+      "phone": "+61 411 739 780"
+    },
+    {
+      "name": "Mark Conway",
+      "email": "mark@equitiesclub.com",
+      "phone": "+61 417 719 922"
+    }
+  ],
+  "x": {
+    "handle": "equitiesclub"
+  },
+  "meta": {
+    "pageNameMatch": "equities club",
+    "campaignAliases": [
+      "evion",
+      "evg"
+    ]
+  },
+  "news": {
+    "label": "Graphite and fluorspar news",
+    "queries": [
+      "graphite supply China export",
+      "expandable graphite",
+      "fluorspar critical mineral US",
+      "battery anode graphite",
+      "Pentagon critical minerals contract"
+    ],
+    "relevantTerms": [
+      "graphite",
+      "fluorspar",
+      "anode",
+      "critical mineral",
+      "battery",
+      "madagascar"
+    ],
+    "excludeTerms": [
+      "evion",
+      "asx:evg"
+    ]
+  },
+  "sheetId": "1ROLh-v6TCix-y-_enel5RgsnR36gntfRm1_PTCmUTd0",
+  "sheetCsvUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vT5jIWaYdaswh6Do-Qdd7uP16xr14wtCzCpo_jnLzBfNyZMTdmZa5apAbtYL-6LcRgy7rfgp_OemEB1/pub?output=csv",
+  "manualPosts": [],
+  "overrides": {
+    "include": [],
+    "exclude": []
+  },
+  "commentary": {},
+  "disclosure": "",
+  "subscribers": 31216,
+  "highlights": [],
+  "showcase": [],
+  "skip": [
+    "x"
+  ]
+}

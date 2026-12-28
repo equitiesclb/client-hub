@@ -1,5 +1,8 @@
 {
   "slug": "ctn",
+  "hosts": [
+    "catalina-ec.vercel.app"
+  ],
   "name": "Catalina Resources",
   "legalName": "Catalina Resources Limited",
   "ticker": "CTN",

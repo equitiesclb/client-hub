@@ -25,6 +25,8 @@ export async function collect(client, previous = null, only = null) {
   const ctx = { previous: previous?.data || null, articles: previous?.data?.articles || [] };
   for (const [name, fn] of SOURCES) {
     if (only && !only.includes(name)) continue;
+    // A client's settings can hold a source back, for example the paid X feed until its first long read is approved.
+    if ((client.skip || []).includes(name)) { report.sources[name] = { status: 'not_connected', updatedAt: previous?.sources?.[name]?.updatedAt || null, note: 'Held back in this client\'s settings' }; continue; }
     try {
       const data = await fn(client, ctx);
       report.data[name] = name === 'x' || name === 'meta' ? mergePosts(previous?.data?.[name], data) : data;
