@@ -7,9 +7,11 @@ import pow from './pow.json' with { type: 'json' };
 import elk from './elk.json' with { type: 'json' };
 import evg from './evg.json' with { type: 'json' };
 import x10 from './10x.json' with { type: 'json' };
+import bus from './bus.json' with { type: 'json' };
+import bhl from './bhl.json' with { type: 'json' };
 
 // One entry per client. Adding a company is a new settings file and a line here.
-const CLIENTS = { ctn, ai1, mrd, fun, ktk, pow, elk, evg, '10x': x10 };
+const CLIENTS = { ctn, ai1, mrd, fun, ktk, pow, elk, evg, '10x': x10, bus, bhl };
 
 export function loadClient(slug = process.env.CLIENT || 'ctn') {
   const c = CLIENTS[String(slug).toLowerCase()];

@@ -1,0 +1,109 @@
+{
+  "slug": "bhl",
+  "hosts": [
+    "bhl-ec.vercel.app"
+  ],
+  "name": "Black Horse Mining",
+  "legalName": "Black Horse Mining Limited",
+  "ticker": "BHL",
+  "yahooTicker": "BHL.AX",
+  "sector": "Gold exploration",
+  "project": "Mt Egerton, Victoria",
+  "launchDate": "2025-12-02",
+  "chartFrom": "2025-11-02",
+  "entryPrice": 0.2,
+  "benchmarks": [
+    {
+      "symbol": "^AXGD",
+      "label": "ASX gold index"
+    },
+    {
+      "symbol": "^AORD",
+      "label": "All Ordinaries"
+    }
+  ],
+  "username": "BHL",
+  "aliases": [
+    "Black Horse Mining",
+    "Black Horse",
+    "ASX: BHL",
+    "ASX:BHL",
+    "$BHL"
+  ],
+  "strongAliases": [
+    "Black Horse",
+    "ASX: BHL",
+    "ASX:BHL",
+    "$BHL"
+  ],
+  "investmentPage": "https://equitiesclub.com/investments/black-horse-mining-bhl/",
+  "logo": "https://equitiesclub.com/wp-content/uploads/2025/12/BHM-Logo-scaled-1.png",
+  "brand": {
+    "ink": "#041B15",
+    "accent": "#B8862B",
+    "deep": "#3A2A0A",
+    "positive": "#1E7A2E",
+    "negative": "#B42318"
+  },
+  "team": [
+    {
+      "name": "Michael Bond",
+      "email": "michael@equitiesclub.com",
+      "phone": "+61 411 739 780"
+    },
+    {
+      "name": "Mark Conway",
+      "email": "mark@equitiesclub.com",
+      "phone": "+61 417 719 922"
+    }
+  ],
+  "x": {
+    "handle": "equitiesclub"
+  },
+  "meta": {
+    "pageNameMatch": "equities club",
+    "campaignAliases": [
+      "black horse",
+      "bhl"
+    ]
+  },
+  "news": {
+    "label": "Gold and Victorian mining news",
+    "queries": [
+      "gold price Australia",
+      "Victoria gold exploration drilling",
+      "ASX gold explorers",
+      "Fosterville gold mine",
+      "Victorian goldfields"
+    ],
+    "relevantTerms": [
+      "gold",
+      "bullion",
+      "victoria",
+      "drill",
+      "explor",
+      "miner",
+      "fosterville",
+      "ballarat"
+    ],
+    "excludeTerms": [
+      "black horse",
+      "asx:bhl"
+    ]
+  },
+  "sheetId": "1ROLh-v6TCix-y-_enel5RgsnR36gntfRm1_PTCmUTd0",
+  "sheetCsvUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vT5jIWaYdaswh6Do-Qdd7uP16xr14wtCzCpo_jnLzBfNyZMTdmZa5apAbtYL-6LcRgy7rfgp_OemEB1/pub?output=csv",
+  "manualPosts": [],
+  "overrides": {
+    "include": [],
+    "exclude": []
+  },
+  "commentary": {},
+  "disclosure": "",
+  "subscribers": 31216,
+  "highlights": [],
+  "showcase": [],
+  "skip": [
+    "x"
+  ]
+}
