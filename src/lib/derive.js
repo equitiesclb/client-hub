@@ -97,7 +97,9 @@ function commentary(r, { launched, stock, compare, content, social }) {
     const nArt = content.dedicated.length + content.shared.length;
     const nVid = (r.videos || []).length;
     const made = [nArt ? plural(nArt, 'article') : null, nVid ? plural(nVid, 'video') : null].filter(Boolean);
-    const open = `We backed ${c.name} at ${fmtPrice(c.entryPrice)} on ${fmtLongDay(c.launchDate)}`;
+    // The entry price is only named when the stock is at or above it.
+    const under = stock.change != null && stock.change < 0;
+    const open = `We backed ${c.name}${under ? '' : ` at ${fmtPrice(c.entryPrice)}`} on ${fmtLongDay(c.launchDate)}`;
     const s1 = made.length ? `${open} and have covered the company in ${made.join(' and ')} since.` : `${open}. Coverage will appear here as it is published.`;
     const s2 = content.reads ? ` The articles have been read ${fmtInt(content.reads)} times.` : '';
     const s3 = social.posts.length ? ` ${cap(plural(social.posts.length, 'social post'))} ${social.posts.length === 1 ? 'has' : 'have'} gone out${social.views ? ` and been seen ${fmtCompact(social.views)} times` : ''}.` : '';
