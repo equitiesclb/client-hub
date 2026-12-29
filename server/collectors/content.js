@@ -64,12 +64,16 @@ export async function articles(c, ctx = {}) {
   const strong = aliasRegex(c.strongAliases);
   const started = Date.now();
   const todo = posts.filter(p => !classify(c, p.title, stripTags(p.html)) && stripTags(p.html).trim().length < 200 && !(p.id in scan));
-  for (let i = 0; i < todo.length && Date.now() - started < 30000; i += 6) {
+  // Leave time for the sources that follow when the run is on a budget.
+  const limit = ctx.deadline ? Math.max(5000, Math.min(30000, ctx.deadline - started - 8000)) : 30000;
+  let i = 0;
+  for (; i < todo.length && Date.now() - started < limit; i += 6) {
     await Promise.all(todo.slice(i, i + 6).map(async p => {
       try { const body = await pageBody(p.url); scan[p.id] = strong.test(body.text) ? { v: ytIds(body.html) } : 0; } catch { /* try again next run */ }
     }));
   }
   ctx.articleScan = scan;
+  if (i < todo.length || todo.some(p => !(p.id in scan))) ctx.scanIncomplete = true;
   const matched = [];
   for (const p of posts) {
     const kind = classify(c, p.title, stripTags(p.html)) || (scan[p.id] ? 'shared' : null);

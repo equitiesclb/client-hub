@@ -20,11 +20,19 @@ const NOT_CONNECTED = /not set|not connected|No sheet connected/i;
  * Build today's report. Every source is independent: if one fails, the last good
  * copy of that source is kept and its "updated" stamp is left alone.
  */
-export async function collect(client, previous = null, only = null) {
+export async function collect(client, previous = null, only = null, opts = {}) {
+  // A run has to finish inside the host's time limit. Past the budget, the sources still to do are listed as pending and the next run picks them up.
+  const deadline = opts.budgetMs ? Date.now() + opts.budgetMs : null;
+  let saved = Date.now();
   const report = { version: 1, client: client.slug, generatedAt: new Date().toISOString(), sources: { ...(previous?.sources || {}) }, data: { ...(previous?.data || {}) } };
-  const ctx = { previous: previous?.data || null, articles: previous?.data?.articles || [] };
+  const ctx = { previous: previous?.data || null, articles: previous?.data?.articles || [], deadline };
+  const wanted = SOURCES.map(([name]) => name).filter(name => !only || only.includes(name));
+  report.pending = [];
   for (const [name, fn] of SOURCES) {
     if (only && !only.includes(name)) continue;
+    if (deadline && Date.now() > deadline) { report.pending = wanted.slice(wanted.indexOf(name)); break; }
+    // Keep what has been gathered so far, so a run cut short by the host loses nothing.
+    if (opts.save && Date.now() - saved > 5000) { report.pending = wanted.slice(wanted.indexOf(name)); try { await opts.save(report); } catch { /* try again next time */ } saved = Date.now(); report.pending = []; }
     // A client's settings can hold a source back, for example the paid X feed until its first long read is approved.
     if ((client.skip || []).includes(name)) { report.sources[name] = { status: 'not_connected', updatedAt: previous?.sources?.[name]?.updatedAt || null, note: 'Held back in this client\'s settings' }; continue; }
     try {
@@ -41,7 +49,19 @@ export async function collect(client, previous = null, only = null) {
       };
     }
   }
+  // An article scan that ran out of time has more pages to read, and everything after it leans on the article list.
+  if (ctx.scanIncomplete && !report.pending.includes('articles')) report.pending = wanted.slice(wanted.indexOf('articles'));
   return report;
+}
+
+/** Sources to run to finish a report that was cut short. */
+export function unfinished(report) {
+  const p = report?.pending || [];
+  if (!p.length) return null;
+  const names = SOURCES.map(([name]) => name);
+  if (!p.includes('articles')) return p;
+  const from = Math.min(names.indexOf('articles'), ...p.map(n => names.indexOf(n)).filter(i => i >= 0));
+  return names.slice(from);
 }
 
 // A daily run only reads the last ten days from X, so keep everything already on file.
