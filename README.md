@@ -61,3 +61,5 @@ Set the `CLIENT` setting on a Vercel project to another slug in `clients/` (for 
 The Meta key needs pages_read_user_content as well as ads_read, and lasts 60 days when made in the Graph API Explorer and extended.
 
 Each client signs in with its ticker as the username. Its password is the DASHBOARD_PASSWORD_<TICKER> setting, for example DASHBOARD_PASSWORD_AI1.
+
+Preview addresses follow the pattern <client>-ec.vercel.app (adisyn-ec, mrd-ec, fun-ec, ktk-ec, pow-ec, elk-ec, evg-ec, 10x-ec, catalina-ec).
