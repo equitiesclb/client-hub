@@ -76,12 +76,15 @@ export async function articles(c, ctx = {}) {
   if (i < todo.length || todo.some(p => !(p.id in scan))) ctx.scanIncomplete = true;
   const matched = [];
   for (const p of posts) {
-    const kind = classify(c, p.title, stripTags(p.html)) || (scan[p.id] ? 'shared' : null);
+    let kind = classify(c, p.title, stripTags(p.html)) || (scan[p.id] ? 'shared' : null);
     if (!kind) continue;
+    const isWrap = /weekly-wrap|\/wraps?\//i.test(p.url) || /weekly wrap/i.test(p.title);
+    // A headline that carries the ticker in capitals ("BHL Hits Visible Gold") is the client's own article, unless it is a wrap.
+    if (kind === 'shared' && !isWrap && new RegExp(`(^|[^A-Za-z0-9])${c.ticker}(?![A-Za-z0-9])`).test(p.title)) kind = 'dedicated';
     matched.push({
       id: p.id, url: p.url, key: canonicalUrl(p.url), title: p.title, image: p.image,
       date: sydneyDateOf(p.publishedAt), kind,
-      isWrap: /weekly-wrap|\/wraps?\//i.test(p.url) || /weekly wrap/i.test(p.title),
+      isWrap,
       videoIds: [...new Set([...ytIds(p.html), ...((scan[p.id] && scan[p.id].v) || [])])],
     });
   }

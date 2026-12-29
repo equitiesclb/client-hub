@@ -82,6 +82,14 @@ export async function sheetrows(c, ctx) {
     } catch { /* cosmetic */ }
   }
 
+  // An article already listed in the wraps tab stays there, so numbers typed against it are not split across two rows.
+  const wr = await g.values(WRAPS);
+  const wHead = (wr[0] || []).map(h => String(h).toLowerCase());
+  const [wc, wu] = [wHead.findIndex(h => h.includes('compan')), wHead.findIndex(h => h.includes('url'))];
+  if (wc < 0 || wu < 0) throw new Error('The Weekly wraps tab needs "companies" and "url" columns');
+  const at = new Map();
+  wr.slice(1).forEach((r, i) => { const k = canonicalUrl(r[wu] || ''); if (k && !at.has(k)) at.set(k, { row: i + 2, cells: r }); });
+
   // This client's own articles.
   const own = await g.values(tab);
   const ownHead = (own[0] || []).map(h => String(h).toLowerCase());
@@ -89,16 +97,10 @@ export async function sheetrows(c, ctx) {
   if (ou < 0) throw new Error(`The ${tab} tab needs a "url" column`);
   const ownKeys = new Set(own.slice(1).map(r => canonicalUrl(r[ou] || '')));
   const line = (head, a) => head.map(h => (h.includes('date') ? a.date : h.includes('article') ? a.title : h.includes('url') ? a.url : ''));
-  const freshOwn = arts.filter(a => !shared.get(a.key) && !ownKeys.has(a.key)).sort((p, q) => p.date.localeCompare(q.date)).map(a => line(ownHead, a));
+  const freshOwn = arts.filter(a => !shared.get(a.key) && !ownKeys.has(a.key) && !at.has(a.key)).sort((p, q) => p.date.localeCompare(q.date)).map(a => line(ownHead, a));
   if (freshOwn.length) await g.append(tab, freshOwn);
 
   // Wraps: add the row if it is new, otherwise add this client's code to the row's companies.
-  const wr = await g.values(WRAPS);
-  const wHead = (wr[0] || []).map(h => String(h).toLowerCase());
-  const [wc, wu] = [wHead.findIndex(h => h.includes('compan')), wHead.findIndex(h => h.includes('url'))];
-  if (wc < 0 || wu < 0) throw new Error('The Weekly wraps tab needs "companies" and "url" columns');
-  const at = new Map();
-  wr.slice(1).forEach((r, i) => { const k = canonicalUrl(r[wu] || ''); if (k && !at.has(k)) at.set(k, { row: i + 2, cells: r }); });
   const tags = [];
   const freshWraps = [];
   for (const a of arts.filter(x => shared.get(x.key)).sort((p, q) => p.date.localeCompare(q.date))) {

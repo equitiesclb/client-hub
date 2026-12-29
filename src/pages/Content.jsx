@@ -20,7 +20,9 @@ function Tip({ active, payload }) {
 
 export default function Content({ r, d }) {
   const [sort, setSort] = useState('date');
-  const all = [...d.content.dedicated, ...d.content.shared];
+  const every = [...d.content.dedicated, ...d.content.shared];
+  // Articles that only have website views are left off the list once Substack reads are in for this client.
+  const all = every.some(a => a.substackReads != null) ? every.filter(a => a.substackReads != null) : every;
   const rows = [...all].sort((a, b) => (sort === 'reads' ? (b.reads || 0) - (a.reads || 0) : b.date.localeCompare(a.date)));
   const chart = [...all].filter(a => a.reads !== null).sort((a, b) => a.date.localeCompare(b.date));
   const src = r.traffic?.sources || [];
