@@ -18,7 +18,7 @@ export default function Overview({ r, d, go }) {
               <div className="text-[13px] text-white/70">ASX: {c.ticker} last close</div>
               <div className="fig text-[58px] mt-1.5">{fmtPrice(s.last.close)}</div>
               <div className="text-[13px] text-white/70 mt-2">{fmtDate(s.last.date)}</div>
-              {s.change !== null && <div className="num text-[15px] font-bold mt-1 text-lime">{fmtPct(s.change)} on our {fmtPrice(s.entry)} entry</div>}
+              {s.change !== null && s.change >= 0 && <div className="num text-[15px] font-bold mt-1 text-lime">{fmtPct(s.change)} on our {fmtPrice(s.entry)} entry</div>}
             </div>
           )}
         </div>

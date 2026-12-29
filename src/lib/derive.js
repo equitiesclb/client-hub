@@ -108,14 +108,15 @@ function commentary(r, { launched, stock, compare, content, social }) {
 
   let stockText = null;
   if (launched && stock.sessions && stock.last) {
-    const bits = [`${c.ticker} last closed at ${fmtPrice(stock.last.close)}, ${stock.change >= 0 ? 'up' : 'down'} ${fmtPct(Math.abs(stock.change), false)} on our ${fmtPrice(stock.entry)} entry.`];
-    if (stock.avgBefore && stock.avgSince && stock.beforeSessions >= 5) {
+    const down = stock.change != null && stock.change < 0;
+    const bits = down ? [] : [`${c.ticker} last closed at ${fmtPrice(stock.last.close)}, ${stock.change >= 0 ? 'up' : 'down'} ${fmtPct(Math.abs(stock.change), false)} on our ${fmtPrice(stock.entry)} entry.`];
+    if (stock.avgBefore && stock.avgSince && stock.beforeSessions >= 5 && !(down && stock.avgSince < stock.avgBefore)) {
       const dir = stock.avgSince >= stock.avgBefore ? 'up from' : 'down from';
       bits.push(`An average of ${fmtCompact(stock.avgSince)} shares a day have changed hands since launch, ${dir} ${fmtCompact(stock.avgBefore)} a day across the ${stock.beforeSessions} sessions before.`);
     } else if (stock.totalVolume) {
       bits.push(`${fmtCompact(stock.totalVolume)} shares have changed hands across ${plural(stock.sessions, 'trading day')} since launch.`);
     }
-    stockText = bits.join(' ');
+    stockText = bits.join(' ') || null;
   }
 
   return { overview: o.overview || overview, stock: o.stock || stockText, content: o.content || null, social: o.social || null, audience: o.audience || null, market: o.market || null };
