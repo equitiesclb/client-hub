@@ -13,7 +13,8 @@ export default async function handler(req, res) {
   const named = scheduled && typeof req.query?.client === 'string' ? req.query.client : null;
   // The daily schedule arrives with no client named: start one refresh per client, each in its own run, a few seconds apart.
   if (scheduled && !named) {
-    const base = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+    // The schedule can arrive on a deployment's own address, which Vercel may keep behind its login. The production address is open.
+    const base = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || req.headers['x-forwarded-host'] || req.headers.host}`;
     try { await tidyWraps(allClients()[0]); } catch { /* the sheet is optional */ }
     const started = [];
     for (const c of allClients()) {
