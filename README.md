@@ -63,3 +63,5 @@ The Meta key needs pages_read_user_content as well as ads_read, and lasts 60 day
 Each client signs in with its ticker as the username. Its password is the DASHBOARD_PASSWORD_<TICKER> setting, for example DASHBOARD_PASSWORD_AI1.
 
 Preview addresses follow the pattern <client>-ec.vercel.app (adisyn-ec, mrd-ec, fun-ec, ktk-ec, pow-ec, elk-ec, evg-ec, 10x-ec, catalina-ec).
+
+Bubalus (bus-ec) and Black Horse (bhl-ec) were added on December 29, 2026.
